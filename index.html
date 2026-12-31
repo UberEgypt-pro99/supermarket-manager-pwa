@@ -71,7 +71,7 @@ button{font-family:inherit;cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;line-height:1.8}
 @media print{body>*{display:none!important}#printArea{display:block!important}#printArea *{visibility:visible}}
 #printArea{display:none}
-.lockScreen{position:fixed;inset:0;background:#0b5ed7;color:#fff;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}.lockScreen.show{display:flex}.lockCard{background:#fff;color:#111;border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}.lockCard input{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:10px;font-size:18px;text-align:center;box-sizing:border-box}
+.lockScreen{position:fixed;inset:0;background:#0b5ed7;color:#fff;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}.lockCard button{min-height:48px}.lockScreen.show{display:flex}.lockCard{background:#fff;color:#111;border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}.lockCard input{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:10px;font-size:18px;text-align:center;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -242,24 +242,28 @@ function load(){
     if(d.activatedAt===undefined)d.activatedAt='';
     if(d.pinHash===undefined)d.pinHash='';
     if(d.pinSalt===undefined)d.pinSalt='';
+    ['products','customers','sales','purchases'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
+    if(typeof d.shopName!=='string'||!d.shopName)d.shopName='محلي';
     return d;
   }
   return{products:[],customers:[],sales:[],purchases:[],shopName:'محلي',phone:'',address:'',nextSaleNumber:1,copyCode:COPY_CODE,ownerName:'',ownerPhone:'',activatedAt:'',pinHash:'',pinSalt:''};
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function unlockKey(){return 'supermarketUnlocked_'+COPY_CODE;}
 function isUnlockedSession(){try{return sessionStorage.getItem(unlockKey())==='1';}catch(e){return false;}}
 function markUnlocked(v){try{if(v)sessionStorage.setItem(unlockKey(),'1');else sessionStorage.removeItem(unlockKey());}catch(e){}}
 function simpleHash(str){var h1=2166136261,h2=424242;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=Math.imul(h2+c,(h2<<5)+1)>>>0;}var out='';for(var j=0;j<25;j++){h1=Math.imul(h1^(h1>>>13),1274126177)>>>0;h2=Math.imul(h2^(h2>>>16),2246822507)>>>0;out+=('00000000'+((h1^h2)>>>0).toString(16)).slice(-8);}return 'f'+out;}
-async function pinHashFor(pin,salt){var raw=(salt||'')+':'+String(pin||'')+':'+COPY_CODE;try{if(window.crypto&&crypto.subtle&&crypto.subtle.digest){var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}}catch(e){}return simpleHash(raw);}
+function normPin(pin){return String(pin||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776);}).replace(/\s+/g,'');}
+async function pinHashFor(pin,salt){var raw=(salt||'')+':'+normPin(pin)+':'+COPY_CODE;try{if(window.crypto&&crypto.subtle&&crypto.subtle.digest){var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}}catch(e){}return simpleHash(raw);}
+async function pinOk(pin){if(!S.pinHash)return false;var raw=(S.pinSalt||'')+':'+normPin(pin)+':'+COPY_CODE;if(simpleHash(raw)===S.pinHash)return true;try{if(window.crypto&&crypto.subtle&&crypto.subtle.digest){var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));var h=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');return h===S.pinHash;}}catch(e){}return false;}
 function newPinSalt(){try{if(window.crypto&&crypto.getRandomValues){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}}catch(e){}return Date.now()+'-'+Math.floor(Math.random()*1000000000);}
 function updatePinUI(){var st=$('pinStatus'),cur=$('pinCurrent'),lab=$('pinCurrentLabel'),sub=$('pinSubmit'),lock=$('lockNowBtn'),rem=$('removePinBtn');if(!st)return;if(S.pinHash){st.textContent='فيه كود سري متعمل على الجهاز ده وهيتطلب عند فتح البرنامج.';cur.style.display='block';lab.style.display='block';sub.textContent='تغيير الكود السري';lock.style.display='block';rem.style.display='block';}else{st.textContent='لسه مفيش كود سري متعمل على الجهاز ده.';cur.style.display='none';lab.style.display='none';sub.textContent='عمل الكود السري وقفل البرنامج';lock.style.display='none';rem.style.display='none';}}
-async function setPin(ev){ev.preventDefault();var np=$('pinNew').value||'',cf=$('pinConfirm').value||'';if(np.length<4){msg('الكود السري لازم يكون 4 أرقام على الأقل',true);return false;}if(np!==cf){msg('الكود والتأكيد مش زي بعض، اكتبهم تاني',true);return false;}if(S.pinHash){var cur=$('pinCurrent').value||'';var h=await pinHashFor(cur,S.pinSalt||'');if(h!==S.pinHash){msg('الكود الحالي غلط، مقدرتش أغيّر الكود',true);return false;}}var salt=newPinSalt();S.pinSalt=salt;S.pinHash=await pinHashFor(np,salt);save();$('pinNew').value='';$('pinConfirm').value='';$('pinCurrent').value='';markUnlocked(true);updatePinUI();msg('اتعمل الكود السري على الجهاز ده بس وبيتحفظ محليًا على جهازك');return false;}
-async function removePin(){if(!S.pinHash)return;var cur=$('pinCurrent').value||'';var h=await pinHashFor(cur,S.pinSalt||'');if(h!==S.pinHash){msg('اكتب الكود الحالي الصح الأول عشان تلغيه',true);return;}S.pinHash='';S.pinSalt='';save();$('pinCurrent').value='';markUnlocked(true);hideLock();updatePinUI();msg('اتلغى الكود السري من على الجهاز ده');}
+async function setPin(ev){ev.preventDefault();var np=$('pinNew').value||'',cf=$('pinConfirm').value||'';if(np.length<4){msg('الكود السري لازم يكون 4 أرقام على الأقل',true);return false;}if(np!==cf){msg('الكود والتأكيد مش زي بعض، اكتبهم تاني',true);return false;}if(S.pinHash){var cur=$('pinCurrent').value||'';if(!(await pinOk(cur))){msg('الكود الحالي غلط، مقدرتش أغيّر الكود',true);return false;}}var salt=newPinSalt();S.pinSalt=salt;S.pinHash=await pinHashFor(np,salt);save();$('pinNew').value='';$('pinConfirm').value='';$('pinCurrent').value='';markUnlocked(true);updatePinUI();msg('اتعمل الكود السري على الجهاز ده بس وبيتحفظ محليًا على جهازك');return false;}
+async function removePin(){if(!S.pinHash)return;var cur=$('pinCurrent').value||'';if(!(await pinOk(cur))){msg('اكتب الكود الحالي الصح الأول عشان تلغيه',true);return;}S.pinHash='';S.pinSalt='';save();$('pinCurrent').value='';markUnlocked(true);hideLock();updatePinUI();msg('اتلغى الكود السري من على الجهاز ده');}
 function lockNow(){markUnlocked(false);showLock('');}
 function showLock(m){var l=$('lockScreen');if(l)l.classList.add('show');var u=$('unlockPin');if(u){u.value='';setTimeout(function(){try{u.focus();}catch(e){}},60);}var mm=$('unlockMsg');if(mm)mm.textContent=m||'';}
 function hideLock(){var l=$('lockScreen');if(l)l.classList.remove('show');}
-async function unlockWithPin(){var v=($('unlockPin')&&$('unlockPin').value)||'';var h=await pinHashFor(v,S.pinSalt||'');if(S.pinHash&&h===S.pinHash){markUnlocked(true);hideLock();msg('اتفتح البرنامج بالكود السري بتاعك');}else{var mm=$('unlockMsg');if(mm)mm.textContent='الكود غلط، جرّب تاني';}}
+async function unlockWithPin(){var v=($('unlockPin')&&$('unlockPin').value)||'';if(S.pinHash&&(await pinOk(v))){markUnlocked(true);hideLock();msg('اتفتح البرنامج بالكود السري بتاعك');}else{var mm=$('unlockMsg');if(mm)mm.textContent='الكود غلط، جرّب تاني';}}
 function maybeShowLock(){updatePinUI();if(S.pinHash&&!isUnlockedSession())showLock('');else hideLock();}
 
 function uid(p){return p+'-'+Date.now()+'-'+Math.floor(Math.random()*100000);}
@@ -580,9 +584,9 @@ function clearAllData(){
 var deferredInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstallPrompt=e;var b=$('installBtn');if(b)b.style.display='block';});
 function installApp(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();if(deferredInstallPrompt.userChoice)deferredInstallPrompt.userChoice.then(function(){});deferredInstallPrompt=null;var b=$('installBtn');if(b)b.style.display='none';}else{msg('لو زر التثبيت مش ظاهر: افتح قائمة المتصفح واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');}}
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){r.update().catch(function(){});}).catch(function(){});});}
 
-renderAll();goTab('home');maybeShowLock();
+try{renderAll();goTab('home');maybeShowLock();}catch(e){try{if(!sessionStorage.getItem('smStartupReset')){sessionStorage.setItem('smStartupReset','1');try{localStorage.removeItem(KEY);}catch(_){}location.reload();}}catch(_){}}
 </script>
 </body>
 </html>
