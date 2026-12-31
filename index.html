@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>برنامج إدارة السوبر ماركت</title>
+<title>كاشير الدكان — برنامج إدارة المحلات والمؤسسات</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b5ed7">
+<meta name="theme-color" content="#0b5563">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="سوبر ماركت">
+<meta name="apple-mobile-web-app-title" content="كاشير الدكان">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f5f8fd;--panel:#fff;--text:#132235;--muted:#5b6d80;--border:#d7e2ef;--blue:#0b5ed7;--blue2:#073f8c;--red:#d92d20;--green:#067a55}
+:root{--bg:#f5f8fd;--panel:#fff;--text:#132235;--muted:#5b6d80;--border:#d7e2ef;--blue:#0b5563;--blue2:#073f4a;--red:#d92d20;--green:#067a55}
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
 header{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:18px 16px}
@@ -76,7 +76,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 </head>
 <body>
 <div id="lockScreen" class="lockScreen"><div class="lockCard"><h2>البرنامج مقفول</h2><p class="muted">اكتب الكود السري بتاعك اللي عملته على الجهاز ده بس عشان تفتح البرنامج.</p><input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الكود السري" onkeydown="if(event.key==='Enter')unlockWithPin()"><button class="primary" type="button" onclick="unlockWithPin()" style="width:100%">فتح البرنامج</button><p id="unlockMsg" class="muted" style="margin-top:10px"></p></div></div>
-<header><h1 id="shopTitle">محلي</h1><p id="shopMeta"></p><p>برنامج إدارة السوبر ماركت — محلي بدون سحابة</p><button id="installBtn" type="button" onclick="installApp()" style="display:none;margin-top:10px;background:#fff;color:#0b5ed7;border:0;border-radius:999px;padding:9px 16px;font-weight:bold;cursor:pointer;font-family:inherit">📲 ثبّت البرنامج كتطبيق</button></header>
+<header><h1 id="shopTitle">محلي</h1><p id="shopMeta"></p><p>كاشير الدكان — بيع.. اشتري.. واحسب ربحك صح</p><button id="installBtn" type="button" onclick="installApp()" style="display:none;margin-top:10px;background:#fff;color:#0b5563;border:0;border-radius:999px;padding:9px 16px;font-weight:bold;cursor:pointer;font-family:inherit">📲 ثبّت البرنامج كتطبيق</button></header>
 <nav id="tabs"></nav>
 <main>
 <div id="msg"></div>
@@ -130,8 +130,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <label class="field full"><span>اسم الصنف</span><input id="pName" placeholder="مثال: أرز فاخر 1 كيلو"></label>
 <label class="field"><span>الباركود / الكود</span><input id="pCode" placeholder="اختياري"></label>
 <label class="field"><span>التصنيف</span><input id="pCategory" value="مواد غذائية"></label>
-<div class="field full"><span>تصنيفات سوبر ماركت جاهزة</span><div class="chips" id="catChips" style="margin:0"></div></div>
-<label class="field"><span>الوحدة</span><select id="pUnit"><option>قطعة</option><option>كيلو</option><option>جرام</option><option>لتر</option><option>علبة</option><option>كيس</option><option>زجاجة</option><option>باكو</option></select></label>
+<div class="field full"><span>تصنيفات جاهزة حسب نشاطك</span><div class="chips" id="catChips" style="margin:0"></div></div>
+<label class="field"><span>الوحدة</span><select id="pUnit"><option>قطعة</option><option>كيلو</option><option>جرام</option><option>لتر</option><option>علبة</option><option>كيس</option><option>زجاجة</option><option>باكو</option><option>خدمة</option><option>جلسة</option><option>ساعة</option><option>يوم</option><option>متر</option><option>طن</option><option>شيكارة</option><option>كرتونة</option></select></label>
 <label class="field"><span>المورد</span><input id="pSupplier" placeholder="اسم المورد"></label>
 <label class="field"><span>سعر الشراء (ج.م)</span><input id="pBuy" type="number" min="0" step="0.01" placeholder="0"></label>
 <label class="field"><span>سعر البيع (ج.م)</span><input id="pSell" type="number" min="0" step="0.01" placeholder="0"></label>
@@ -166,6 +166,42 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 </div>
 </section>
 
+<section id="tab-accounts" style="display:none">
+<div class="card">
+<h2>الخزنة والبنوك والشيكات</h2>
+<p class="muted" style="margin-top:6px">سجّل القبض والصرف نقدي أو بنك أو بشيك، وكل حركة بتظهر تحت وتدخل في رصيد الخزنة والبنك على طول. سداد مورد أو قبض من عميل آجل بيتسجل هنا تلقائياً كمان.</p>
+<div class="kpis" id="accKpis" style="margin-top:12px"></div>
+<form style="margin-top:12px" onsubmit="return saveTreasury(event)">
+<div class="grid2">
+<label class="field"><span>النوع</span><select id="tType"><option>قبض</option><option>صرف</option></select></label>
+<label class="field"><span>المبلغ (ج.م)</span><input id="tAmount" type="number" min="0" step="0.01" placeholder="0"></label>
+<label class="field"><span>الطريقة</span><select id="tMethod"><option>نقدي</option><option>بنك</option><option>شيك</option></select></label>
+<label class="field"><span>البنك / الجهة</span><input id="tBank" placeholder="مثال: البنك الأهلي - حساب أساسي"></label>
+<label class="field"><span>رقم الشيك (اختياري)</span><input id="tCheque" placeholder=""></label>
+<label class="field"><span>الطرف</span><input id="tParty" placeholder="عميل / مورد / مصروف"></label>
+<label class="field full"><span>ملاحظات</span><input id="tNote" placeholder="اختياري"></label>
+</div>
+<button class="primary" style="margin-top:12px" type="submit">تسجيل حركة الخزنة</button>
+</form>
+<div id="accList" style="margin-top:12px"></div>
+</div>
+<div class="card">
+<h2 id="supplierFormTitle">مورد جديد</h2>
+<form style="margin-top:12px" onsubmit="return saveSupplier(event)">
+<div class="grid2">
+<label class="field"><span>اسم المورد</span><input id="supName"></label>
+<label class="field"><span>الموبايل</span><input id="supPhone" type="tel"></label>
+<label class="field full"><span>اللي علينا له دلوقتي (ج.م) — سيبه 0 لو مورد جديد</span><input id="supBalance" type="number" min="0" step="0.01" placeholder="0"></label>
+</div>
+<button class="primary" id="supplierSubmit" style="margin-top:12px" type="submit">إضافة المورد</button>
+<button class="ghost" id="supplierCancel" style="margin-top:10px;display:none;width:100%" type="button" onclick="clearSupplierForm()">إلغاء التعديل</button>
+</form>
+</div>
+<div class="card">
+<h2 id="suppliersTitle">الموردون ومديونياتهم</h2>
+<div id="suppliersList" style="margin-top:12px"></div>
+</div>
+</section>
 <section id="tab-reports" style="display:none">
 <div class="kpis" id="reportKpis"></div>
 <div class="card"><h2>أكثر الأصناف مبيعاً</h2><div id="topSold"></div></div>
@@ -178,6 +214,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <p class="muted" style="margin-top:6px">غيّر اسم محلك هنا بمزاجك، وهيظهر فوق البرنامج وعلى كل فاتورة على طول.</p>
 <form style="margin-top:12px" onsubmit="return saveSettings(event)">
 <label class="field"><span>اسم المحل</span><input id="sName" placeholder="مثال: سوبر ماركت النور"></label>
+<label class="field" style="margin-top:10px"><span>نوع النشاط</span><select id="sSector"></select></label>
+<p class="muted" style="margin-top:6px">اختيار النشاط بيغيّر التصنيفات الجاهزة في المخزن على طول. البرنامج واحد لكل القطاعات: سوبر ماركت وصيدليات ومستشفيات وعيادات ومصانع وتصنيع وموبايلات وصيانة وسيارات وذهب ومطاعم ومقاولات ومزارع وجزارة ونقل وغيرها، وكل البيانات محفوظة على الجهاز ده بس من غير سحابة.</p>
 <label class="field" style="margin-top:10px"><span>رقم الموبايل</span><input id="sPhone" type="tel"></label>
 <label class="field" style="margin-top:10px"><span>العنوان</span><textarea id="sAddress"></textarea></label>
 <button class="primary" style="margin-top:12px" type="submit">حفظ البيانات</button>
@@ -217,20 +255,44 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 </div>
 <div class="card">
 <h2>طريقة الاستخدام</h2>
-<p class="muted">0) فعّل «نسخة عميل واحد» باسم صاحب المحل مرة واحدة على الجهاز، واعمل كود سري محلي جديد في «الإعدادات» بيتحفظ على جهازك بس عشان يقفل البرنامج ويفتحه بالكود بتاعك. 1) من «الإعدادات» اكتب اسم المحل ورقمه وعنوانه. 2) من «المخزن» أضف الأصناف بالباركود والتصنيف والوحدة وسعر الشراء والبيع والكمية. 3) من «المشتريات» زوّد المخزون لما تشتري من مورد. 4) من «المبيعات» اختر الأصناف وابحث بالباركود واحفظ الفاتورة نقدي أو آجل. 5) من «العملاء» تابع المديونيات وسجّل الدفع كلي أو جزئي. 6) من «التقارير» تابع المبيعات والأرباح والأصناف المنخفضة. البيانات محفوظة على هذا الجهاز في المتصفح فقط بدون سحابة، واعمل نسخة احتياطية من «الإعدادات» بانتظام. ولتثبيت البرنامج كتطبيق على الموبايل: افتح الرابط في Chrome واختر «تثبيت التطبيق»، وفي آيفون من قائمة Safari اختر «إضافة إلى الشاشة الرئيسية».</p>
+<p class="muted">0) فعّل «نسخة عميل واحد» باسم صاحب المحل مرة واحدة على الجهاز، واعمل كود سري محلي جديد في «الإعدادات» بيتحفظ على جهازك بس عشان يقفل البرنامج ويفتحه بالكود بتاعك. 1) من «الإعدادات» اكتب اسم محلك ورقمه وعنوانه واختر نوع النشاط (سوبر ماركت، صيدلية، مستشفى أو عيادة، مصنع وتصنيع، موبايلات وصيانة، مراكز خدمة سيارات ومعارض، ذهب، مطاعم وكافيهات، مقاولات وتسويق عقاري، مزارع، جزارة، شركات نقل، استوديوهات، سجاد ومراتب وسيراميك، نظارات وبصريات، مؤسسات تجارية، أقساط، استيراد وتصدير، بصمة وHR) — التصنيفات الجاهزة في المخزن هتتغيّر حسب النشاط، وتقدر تكتب أي تصنيف تاني بمزاجك. 2) من «المخزن» أضف الأصناف أو الخدمات بالباركود والتصنيف والوحدة وسعر الشراء والبيع والكمية. 3) من «المشتريات» زوّد المخزون لما تشتري من مورد، ومديونية المورد بتتسجل عليه تلقائياً في «الحسابات». 4) من «المبيعات» اختر الأصناف وابحث بالباركود واحفظ الفاتورة نقدي أو آجل. 5) من «العملاء» تابع المديونيات وسجّل الدفع كلي أو جزئي. 6) من «الحسابات» تابع الخزنة النقدية وحسابات البنوك والشيكات والموردين ومديونياتهم وسدد لهم. 7) من «التقارير» تابع المبيعات والأرباح والمخزون والمديونيات. البيانات محفوظة على هذا الجهاز في المتصفح فقط بدون سحابة وبدون Render أو Neon، واعمل نسخة احتياطية من «الإعدادات» بانتظام. ولتثبيت البرنامج كتطبيق على الموبايل: افتح الرابط في Chrome واختر «تثبيت التطبيق»، وفي آيفون من قائمة Safari اختر «إضافة إلى الشاشة الرئيسية».</p>
 </div>
 </section>
 </main>
-<footer>برنامج إدارة السوبر ماركت — يعمل محليًا بدون سحابة وبدون إنترنت بعد الفتح الأول.<br>البيانات وتقييد النسخة لشخص واحد والكود السري محفوظة على هذا الجهاز فقط، من غير سيرفر تفعيل ومن غير قاعدة سحابية. نسخة مخصصة لعميل/محل واحد على هذا الجهاز.</footer>
+<footer>كاشير الدكان — بيع.. اشتري.. واحسب ربحك صح. برنامج إدارة محلات ومؤسسات لكل القطاعات، يعمل محليًا بدون سحابة وبدون إنترنت بعد الفتح والتثبيت الأول.<br>البيانات وتقييد النسخة لشخص واحد والكود السري محفوظة على هذا الجهاز فقط، من غير سيرفر تفعيل ومن غير قاعدة سحابية. نسخة مخصصة لعميل/محل واحد على هذا الجهاز.</footer>
 <div id="printArea"></div>
 
 <script>
 var COPY_CODE=(function(){try{var q=new URLSearchParams(location.search);var c=(q.get('client')||q.get('copy')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,32);if(c){localStorage.setItem('supermarketActiveCopy',c);return c;}var old=(localStorage.getItem('supermarketActiveCopy')||'main').replace(/[^A-Za-z0-9_-]/g,'').slice(0,32);return old||'main';}catch(e){return 'main';}})();
 var KEY='supermarketManagerV1_'+COPY_CODE;
 var KEY_OLD='supermarketManagerV1';
-var CATS=['مواد غذائية','مشروبات','ألبان وأجبان','لحوم ومجمدات','مخبوزات وحلويات','منظفات','عناية شخصية','أدوات منزلية'];
-var TABS=[['home','الرئيسية'],['sales','المبيعات'],['purchases','المشتريات'],['stock','المخزن'],['customers','العملاء'],['reports','التقارير'],['settings','الإعدادات']];
-var S=load(), cart={}, payment='نقدي', saleCat='', shownSaleId='', editProductId='', editCustomerId='', confirmClear=false;
+var SECTORS=[
+{id:'supermarket',name:'سوبر ماركت وتجاري',cats:['مواد غذائية','مشروبات','ألبان وأجبان','لحوم ومجمدات','مخبوزات وحلويات','منظفات','عناية شخصية','أدوات منزلية']},
+{id:'pharmacy',name:'صيدلية',cats:['أدوية','مستلزمات طبية','عناية شخصية','فيتامينات ومكملات','أغذية صحية','منظفات وأدوات']},
+{id:'hospital',name:'مستشفى / عيادة',cats:['كشف وخدمات طبية','تحاليل','أشعة','أدوية','مستلزمات طبية','إقامة ورعاية']},
+{id:'factory',name:'مصنع وإنتاج وتصنيع',cats:['خامات','منتج تام','نصف مصنع','تعبئة وتغليف','قطع غيار','معدات وأدوات']},
+{id:'mobile',name:'محلات موبايل وصيانة',cats:['موبايلات','إكسسوارات','صيانة وقطع غيار','خطوط وخدمات']},
+{id:'autos',name:'مراكز خدمة سيارات ومعارض سيارات',cats:['سيارات','صيانة سيارات','قطع غيار','إكسسوارات سيارات','خدمات']},
+{id:'gold',name:'محلات ذهب ومجوهرات',cats:['ذهب','مجوهرات','أحجار كريمة','ساعات وإكسسوارات']},
+{id:'restaurant',name:'مطاعم وكافيهات وبلايستيشن',cats:['أكل','مشروبات','حلويات','خامات مطبخ','خدمات جلسات وألعاب']},
+{id:'contracting',name:'مقاولات وتسويق عقاري',cats:['خامات بناء','تشطيبات','وحدات عقارية','خدمات عقارية']},
+{id:'farm',name:'مزارع',cats:['محاصيل','أسمدة وأعلاف','مواشي ودواجن','معدات زراعية']},
+{id:'butcher',name:'محلات جزارة',cats:['لحوم طازجة','مجمدات','دواجن','مصنعات لحوم']},
+{id:'transport',name:'شركات نقل',cats:['نقل بضائع','نقل أفراد','وقود وصيانة','خدمات نقل']},
+{id:'studio',name:'استوديوهات تصوير',cats:['تصوير مناسبات','طباعة','إكسسوارات تصوير','خدمات']},
+{id:'furniture',name:'سجاد ومراتب وسيراميك',cats:['سجاد','مراتب','سيراميك','أثاث ومفروشات']},
+{id:'optics',name:'محلات نظارات وبصريات',cats:['نظارات','عدسات','إطارات','خدمات بصريات']},
+{id:'commercial',name:'مؤسسات ومنشآت تجارية',cats:['عام','خدمات','مبيعات تجارية']},
+{id:'installments',name:'برامج أقساط',cats:['سلع بالأقساط','خدمات','مقدمات وأقساط']},
+{id:'trade',name:'استيراد وتصدير',cats:['بضائع مستوردة','شحن وتخليص','بضائع مصدرة','خدمات']},
+{id:'hr',name:'بصمة وHR وشئون عاملين',cats:['خدمات موظفين','أجهزة بصمة ومعدات','خدمات']}
+];
+var CATS=SECTORS[0].cats;
+function sectorById(id){return SECTORS.find(function(x){return x.id===id;})||SECTORS[0];}
+function sectorName(){return sectorById(S&&S.sector).name;}
+function getCats(){var out=sectorById(S&&S.sector).cats.slice();(S?S.products:[]).forEach(function(pr){if(pr.category&&out.indexOf(pr.category)<0)out.push(pr.category);});return out;}
+var TABS=[['home','الرئيسية'],['sales','المبيعات'],['purchases','المشتريات'],['stock','المخزن'],['customers','العملاء'],['accounts','الحسابات'],['reports','التقارير'],['settings','الإعدادات']];
+var S=load(), cart={}, payment='نقدي', saleCat='', shownSaleId='', editProductId='', editCustomerId='', editSupplierId='', confirmClear=false;
 function load(){
   var d=null;
   try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
@@ -242,11 +304,13 @@ function load(){
     if(d.activatedAt===undefined)d.activatedAt='';
     if(d.pinHash===undefined)d.pinHash='';
     if(d.pinSalt===undefined)d.pinSalt='';
-    ['products','customers','sales','purchases'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
+    ['products','customers','sales','purchases','suppliers','treasury'].forEach(function(k){if(!Array.isArray(d[k]))d[k]=[];});
     if(typeof d.shopName!=='string'||!d.shopName)d.shopName='محلي';
+    if(!d.sector||!sectorById(d.sector)||sectorById(d.sector).id!==d.sector)d.sector='supermarket';
+    if(!d.suppliers.length&&d.purchases.length){var sm={};d.purchases.forEach(function(pr){var nm=(pr.supplier||'بدون مورد').trim()||'بدون مورد';sm[nm]=(sm[nm]||0)+(parseFloat(pr.total)||0);});d.suppliers=Object.keys(sm).map(function(nm){return{id:'sup-'+nm,name:nm,phone:'',balance:sm[nm]};});}
     return d;
   }
-  return{products:[],customers:[],sales:[],purchases:[],shopName:'محلي',phone:'',address:'',nextSaleNumber:1,copyCode:COPY_CODE,ownerName:'',ownerPhone:'',activatedAt:'',pinHash:'',pinSalt:''};
+  return{products:[],customers:[],sales:[],purchases:[],suppliers:[],treasury:[],sector:'supermarket',shopName:'محلي',phone:'',address:'',nextSaleNumber:1,copyCode:COPY_CODE,ownerName:'',ownerPhone:'',activatedAt:'',pinHash:'',pinSalt:''};
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function unlockKey(){return 'supermarketUnlocked_'+COPY_CODE;}
@@ -280,8 +344,9 @@ function salesTotal(){return S.sales.reduce(function(a,s){return a+s.total;},0);
 function renderTabs(){
   $('tabs').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" onclick="goTab(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
   $('shopTitle').textContent=S.shopName||'محلي';
-  document.title=(S.shopName||'محلي')+' — إدارة السوبر ماركت';
-  $('shopMeta').textContent=[S.address,S.phone].filter(Boolean).join(' · ');
+  document.title=(S.shopName||'محلي')+' — كاشير الدكان';
+  $('shopMeta').textContent=[sectorName(),S.address,S.phone].filter(Boolean).join(' · ');
+  var sec=$('sSector');if(sec){sec.innerHTML=SECTORS.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+'</option>';}).join('');sec.value=S.sector||'supermarket';}
   $('sName').value=S.shopName;$('sPhone').value=S.phone;$('sAddress').value=S.address;
   updateCopyUI();
   updatePinUI();
@@ -291,11 +356,11 @@ function goTab(k){
   document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===k);});
   msg('');renderAll();
 }
-function renderAll(){renderTabs();renderHome();renderSaleMeta();renderSaleGrid();renderCart();renderSalesList();renderPurchaseForm();renderPurchases();renderCatChips();renderStock();renderCustomers();renderReports();}
+function renderAll(){renderTabs();renderHome();renderSaleMeta();renderSaleGrid();renderCart();renderSalesList();renderPurchaseForm();renderPurchases();renderCatChips();renderStock();renderCustomers();renderAccounts();renderReports();}
 
 function receiptHTML(s){
   var h='<div class="receipt"><div style="text-align:center;font-weight:bold;font-size:18px">'+esc(S.shopName)+'</div>';
-  h+='<div class="muted" style="text-align:center">'+esc([S.phone,S.address].filter(Boolean).join(' · '))+'</div>';
+  h+='<div class="muted" style="text-align:center">'+esc([sectorName(),S.phone,S.address].filter(Boolean).join(' · '))+'</div>';
   h+='<div class="rline"><span>رقم الفاتورة</span><span class="strong">'+esc(s.number)+'</span></div>';
   h+='<div class="rline"><span>التاريخ</span><span>'+dl(s.createdAt)+'</span></div>';
   h+='<div class="rline"><span>العميل</span><span>'+esc(s.customerName)+'</span></div>';
@@ -303,6 +368,7 @@ function receiptHTML(s){
   if(s.discount>0)h+='<div class="rline"><span>خصم</span><span>- '+money(s.discount)+'</span></div>';
   h+='<div class="grand"><span>الإجمالي</span><span>'+money(s.total)+'</span></div>';
   h+='<div class="muted">'+(s.paymentMethod==='نقدي'?'تم الدفع نقداً':'آجل — المتبقي '+money(s.remaining))+'</div>';
+  h+='<div class="muted" style="text-align:center;margin-top:6px">كاشير الدكان — بيع.. اشتري.. واحسب ربحك صح</div>';
   h+='<div class="btns"><button type="button" class="small" onclick="printSale(\''+s.id+'\')">طباعة الفاتورة</button></div></div>';
   return h;
 }
@@ -405,7 +471,9 @@ function savePurchase(ev){
   var buy=parseFloat($('purBuy').value)||0;
   var price=buy>0?buy:p.buyPrice;
   p.stock+=qty;p.buyPrice=price;
-  S.purchases.push({id:uid('pur'),createdAt:Date.now(),supplier:$('purSupplier').value.trim()||p.supplier||'بدون مورد',productId:p.id,productName:p.name,qty:qty,buyPrice:price,total:qty*price});
+  var supName=$('purSupplier').value.trim()||p.supplier||'بدون مورد';
+  var sup=ensureSupplier(supName);if(sup)sup.balance+=qty*price;
+  S.purchases.push({id:uid('pur'),createdAt:Date.now(),supplier:supName,productId:p.id,productName:p.name,qty:qty,buyPrice:price,total:qty*price});
   $('purQty').value='';$('purBuy').value='';$('purSupplier').value='';
   save();msg('تمت إضافة '+qty+' من '+p.name+' للمخزن');renderAll();return false;
 }
@@ -415,18 +483,18 @@ function renderPurchases(){
 }
 
 function renderCatChips(){
-  $('catChips').innerHTML=CATS.map(function(c){return '<button type="button" class="small'+($('pCategory').value===c?' active':'')+'" onclick="document.getElementById(\'pCategory\').value=\''+esc(c)+'\';renderCatChips()">'+esc(c)+'</button>';}).join('');
+  $('catChips').innerHTML=getCats().map(function(c){return '<button type="button" class="small'+($('pCategory').value===c?' active':'')+'" onclick="document.getElementById(\'pCategory\').value=\''+esc(c)+'\';renderCatChips()">'+esc(c)+'</button>';}).join('');
 }
 function clearProductForm(){
   editProductId='';
   ['pName','pCode','pBuy','pSell','pStock','pSupplier'].forEach(function(id){$(id).value='';});
-  $('pCategory').value='مواد غذائية';$('pUnit').value='قطعة';$('pMin').value='5';
+  $('pCategory').value=getCats()[0]||'عام';$('pUnit').value='قطعة';$('pMin').value='5';
   $('productFormTitle').textContent='إضافة صنف جديد';$('productSubmit').textContent='إضافة للمخزن';$('productCancel').style.display='none';
   renderCatChips();
 }
 function startEditProduct(id){
   var p=prod(id);if(!p)return;editProductId=id;
-  $('pName').value=p.name;$('pCode').value=p.code||'';$('pCategory').value=p.category||'مواد غذائية';
+  $('pName').value=p.name;$('pCode').value=p.code||'';$('pCategory').value=p.category||getCats()[0]||'عام';
   $('pUnit').value=p.unit||'قطعة';$('pBuy').value=p.buyPrice;$('pSell').value=p.sellPrice;
   $('pStock').value=p.stock;$('pMin').value=p.minStock;$('pSupplier').value=p.supplier||'';
   $('productFormTitle').textContent='تعديل الصنف';$('productSubmit').textContent='حفظ تعديل الصنف';$('productCancel').style.display='block';
@@ -484,9 +552,9 @@ function payAmount(id){
   var c=cust(id);var inp=document.getElementById('pay-'+id);
   var amt=parseFloat(inp?inp.value:0)||0;
   if(!c||amt<=0||amt>c.balance){msg('اكتب مبلغ سداد صحيح أقل من أو يساوي المديونية',true);return;}
-  applyPay(c,amt);save();msg('تم تسجيل سداد '+money(amt)+' من '+c.name);renderAll();
+  var beforeBal=c.balance;applyPay(c,amt);var appliedAmt=beforeBal-c.balance;if(appliedAmt>0)addTreasury('قبض',appliedAmt,'نقدي','','',c.name,'سداد عميل آجل');save();msg('تم تسجيل سداد '+money(appliedAmt)+' من '+c.name);renderAll();
 }
-function payFull(id){var c=cust(id);if(!c)return;applyPay(c,c.balance);save();msg('تم تسجيل سداد مديونية '+c.name);renderAll();}
+function payFull(id){var c=cust(id);if(!c||c.balance<=0)return;var amtFull=c.balance;applyPay(c,amtFull);addTreasury('قبض',amtFull,'نقدي','','',c.name,'سداد عميل آجل');save();msg('تم تسجيل سداد مديونية '+c.name);renderAll();}
 function applyPay(c,amt){
   amt=Math.min(Math.max(0,amt),c.balance);var left=amt;
   S.sales.forEach(function(s){if(s.customerId===c.id&&s.remaining>0&&left>0){var pay=Math.min(left,s.remaining);left-=pay;s.paid+=pay;s.remaining-=pay;}});
@@ -502,11 +570,40 @@ function renderCustomers(){
   }).join(''):(S.customers.length?'<div class="empty">مفيش عملاء مطابقة للبحث.</div>':'<div class="empty">لسه مفيش عملاء مسجلين.</div>');
 }
 
+
+function supById(id){return S.suppliers.find(function(x){return x.id===id;});}
+function ensureSupplier(name){var nm=(name||'').trim()||'بدون مورد';var s=S.suppliers.find(function(x){return (x.name||'').trim()===nm;});if(!s){s={id:uid('sup'),name:nm,phone:'',balance:0};S.suppliers.push(s);}return s;}
+function addTreasury(type,amount,method,bank,cheque,party,note){if(!(amount>0))return;S.treasury.push({id:uid('tre'),createdAt:Date.now(),type:type,amount:amount,method:method||'نقدي',bank:(bank||'').trim(),cheque:(cheque||'').trim(),party:(party||'').trim(),note:(note||'').trim()});}
+function cashBalance(){return S.treasury.reduce(function(a,e){if(e.method!=='نقدي')return a;return a+(e.type==='قبض'?e.amount:-e.amount);},0);}
+function bankMap(){var m={};S.treasury.forEach(function(e){if(e.method==='نقدي')return;var k=e.bank||'بنك / شيك';m[k]=(m[k]||0)+(e.type==='قبض'?e.amount:-e.amount);});return m;}
+function bankTotal(){var m=bankMap();return Object.keys(m).reduce(function(a,k){return a+m[k];},0);}
+function supplierDebtTotal(){return S.suppliers.reduce(function(a,s){return a+Math.max(0,parseFloat(s.balance)||0);},0);}
+function saveTreasury(ev){ev.preventDefault();var amt=parseFloat($('tAmount').value)||0;if(amt<=0){msg('اكتب مبلغ حركة الخزنة الأول',true);return false;}var method=$('tMethod').value;if(method==='شيك'&&!$('tCheque').value.trim()){msg('اكتب رقم الشيك الأول',true);return false;}addTreasury($('tType').value,amt,method,$('tBank').value,$('tCheque').value,$('tParty').value,$('tNote').value);['tAmount','tBank','tCheque','tParty','tNote'].forEach(function(id){$(id).value='';});save();msg('تم تسجيل حركة '+$('tType').value+' بقيمة '+money(amt));renderAll();return false;}
+function delTreasury(id){var e=S.treasury.find(function(x){return x.id===id;});if(!e)return;if(e.note==='سداد مورد'){var s=S.suppliers.find(function(x){return x.name===e.party;});if(s)s.balance=(parseFloat(s.balance)||0)+e.amount;}if(e.note==='سداد عميل آجل'){var c=S.customers.find(function(x){return x.name===e.party;});if(c){c.balance=(parseFloat(c.balance)||0)+e.amount;var left=e.amount;for(var i=S.sales.length-1;i>=0&&left>0;i--){var sl=S.sales[i];if(sl.customerId===c.id&&sl.paid>0){var back=Math.min(left,sl.paid);sl.paid-=back;sl.remaining+=back;left-=back;}}}}S.treasury=S.treasury.filter(function(x){return x.id!==id;});save();msg('اتمسحت حركة الخزنة');renderAll();}
+function clearSupplierForm(){editSupplierId='';['supName','supPhone','supBalance'].forEach(function(id){$(id).value='';});$('supplierFormTitle').textContent='مورد جديد';$('supplierSubmit').textContent='إضافة المورد';$('supplierCancel').style.display='none';}
+function startEditSupplier(id){var s=supById(id);if(!s)return;editSupplierId=id;$('supName').value=s.name;$('supPhone').value=s.phone||'';$('supBalance').value=s.balance||0;$('supplierFormTitle').textContent='تعديل المورد';$('supplierSubmit').textContent='حفظ تعديل المورد';$('supplierCancel').style.display='block';msg('تعديل '+s.name);window.scrollTo(0,0);}
+function saveSupplier(ev){ev.preventDefault();var name=$('supName').value.trim();if(!name){msg('اكتب اسم المورد الأول',true);return false;}var bal=Math.max(0,parseFloat($('supBalance').value)||0);if(editSupplierId){var s=supById(editSupplierId);if(s){var oldName=s.name;s.name=name;s.phone=$('supPhone').value.trim();s.balance=bal;}msg('تم تعديل '+name);}else{var ex=S.suppliers.find(function(x){return x.name===name;});if(ex){ex.phone=$('supPhone').value.trim()||ex.phone;ex.balance=(parseFloat(ex.balance)||0)+bal;msg('المورد موجود خلاص، اتزود رصيده');}else{S.suppliers.push({id:uid('sup'),name:name,phone:$('supPhone').value.trim(),balance:bal});msg('تمت إضافة المورد '+name);}}save();clearSupplierForm();renderAll();return false;}
+function delSupplier(id){var s=supById(id);if(!s)return;if((parseFloat(s.balance)||0)>0){msg('المورد عليه مديونية لسه، سددها الأول وبعدين امسحه',true);return;}S.suppliers=S.suppliers.filter(function(x){return x.id!==id;});save();msg('اتمسح المورد '+s.name);renderAll();}
+function paySupplier(id){var s=supById(id);var inp=document.getElementById('suppay-'+id);var amt=parseFloat(inp?inp.value:0)||0;if(!s||amt<=0||amt>s.balance){msg('اكتب مبلغ سداد صحيح أقل من أو يساوي مديونية المورد',true);return;}s.balance-=amt;addTreasury('صرف',amt,'نقدي','','',s.name,'سداد مورد');save();msg('تم سداد '+money(amt)+' للمورد '+s.name);renderAll();}
+function paySupplierFull(id){var s=supById(id);if(!s||!(parseFloat(s.balance)>0))return;var amt=parseFloat(s.balance);s.balance-=amt;addTreasury('صرف',amt,'نقدي','','',s.name,'سداد مورد');save();msg('تم سداد مديونية المورد '+s.name);renderAll();}
+function renderAccounts(){
+  if(!$('accKpis'))return;
+  var bm=bankMap();var bankKeys=Object.keys(bm);var cheques=S.treasury.filter(function(e){return e.method==='شيك';});
+  $('accKpis').innerHTML='<div class="kpi"><div class="label">رصيد الخزنة النقدي</div><div class="value">'+money(cashBalance())+'</div></div><div class="kpi"><div class="label">إجمالي رصيد البنوك</div><div class="value">'+money(bankTotal())+'</div></div><div class="kpi"><div class="label">مديونيات الموردين</div><div class="value'+(supplierDebtTotal()?' warn':'')+'">'+money(supplierDebtTotal())+'</div></div><div class="kpi"><div class="label">شيكات مسجلة</div><div class="value">'+cheques.length+'</div></div>';
+  var bankRows=bankKeys.length?bankKeys.map(function(k){return '<div class="row" style="border:0;padding:4px 0"><span class="strong">'+esc(k)+'</span><span>'+money(bm[k])+'</span></div>';}).join(''):'<div class="empty">لسه مفيش حركات بنكية أو شيكات.</div>';
+  var list=S.treasury.slice(-15).reverse();
+  var rows=list.length?list.map(function(e){var sign=e.type==='قبض'?'+':'-';var col=e.type==='قبض'?'var(--green)':'var(--red)';var meta=[e.method,e.bank,e.cheque?('شيك '+e.cheque):'',e.party,e.note].filter(Boolean).join(' · ');return '<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="strong">'+esc(e.type)+' — '+esc(e.party||'بدون طرف')+'</div><div class="muted">'+esc(meta)+' · '+dl(e.createdAt)+'</div></div><div style="text-align:left;min-width:110px"><span class="strong" style="color:'+col+'">'+sign+' '+money(e.amount)+'</span><div><button type="button" class="small" style="margin-top:6px" onclick="delTreasury(\''+e.id+'\')">مسح الحركة</button></div></div></div>';}).join(''):'<div class="empty">لسه مفيش حركات خزنة.</div>';
+  $('accList').innerHTML='<h2 style="margin-bottom:8px">أرصدة البنوك</h2>'+bankRows+'<h2 style="margin:12px 0 8px">آخر حركات الخزنة والبنوك</h2>'+rows;
+  $('suppliersTitle').textContent='الموردون ('+S.suppliers.length+')';
+  $('suppliersList').innerHTML=S.suppliers.length?S.suppliers.map(function(s){var pay=(parseFloat(s.balance)||0)>0?'<div class="strong" style="color:var(--red)">علينا '+money(s.balance)+'</div><input id="suppay-'+s.id+'" type="number" min="0" step="0.01" placeholder="مبلغ السداد" style="min-height:40px;margin-top:6px" aria-label="مبلغ سداد '+esc(s.name)+'"><div style="margin-top:6px;display:flex;flex-direction:column;gap:6px"><button type="button" class="small" onclick="paySupplier(\''+s.id+'\')">سداد جزئي</button><button type="button" class="small" onclick="paySupplierFull(\''+s.id+'\')">سداد كامل</button></div>':'<span class="badge ok">خالص</span>';return '<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="strong">'+esc(s.name)+'</div><div class="muted">'+esc(s.phone||'بدون رقم')+'</div><div class="btns"><button type="button" class="small" onclick="startEditSupplier(\''+s.id+'\')">تعديل</button><button type="button" class="danger" onclick="delSupplier(\''+s.id+'\')">حذف</button></div></div><div style="text-align:left;min-width:130px">'+pay+'</div></div>';}).join(''):'<div class="empty">لسه مفيش موردين مسجلين. المشتريات هتسجل المورد تلقائياً هنا.</div>';
+}
+
 function renderReports(){
   var profit=S.sales.reduce(function(a,s){return a+s.items.reduce(function(x,i){return x+(i.price-i.buyPrice)*i.qty;},0)-s.discount;},0);
   var pur=S.purchases.reduce(function(a,p){return a+p.total;},0);
   var stockVal=S.products.reduce(function(a,p){return a+p.stock*p.buyPrice;},0);
   var debt=S.customers.reduce(function(a,c){return a+Math.max(0,c.balance);},0);
+  var supDebt=supplierDebtTotal();var cashBal=cashBalance();var bankBal=bankTotal();
   $('reportKpis').innerHTML=
    '<div class="kpi"><div class="label">إجمالي المبيعات</div><div class="value">'+money(salesTotal())+'</div></div>'+
    '<div class="kpi"><div class="label">ربح تقديري من المبيعات</div><div class="value">'+money(profit)+'</div></div>'+
@@ -518,7 +615,7 @@ function renderReports(){
   $('topSold').innerHTML=top.length?top.map(function(i){return '<div class="row" style="border:0;padding:4px 0"><span class="strong">'+esc(i.name)+'</span><span class="muted">'+i.qty+' قطعة</span></div><div class="bar"><div style="width:'+Math.max(8,Math.round(i.qty/max*100))+'%"></div></div>';}).join(''):'<div class="empty">لسه مفيش مبيعات كفاية للرسم.</div>';
   var exp=S.products.reduce(function(a,p){return a+p.stock*(p.sellPrice-p.buyPrice);},0);
   var low=lowStock();
-  $('reportStock').innerHTML='<div class="total"><span>ربح المخزون الموجود لو اتباع كله</span><span class="strong">'+money(exp)+'</span></div>'+
+  $('reportStock').innerHTML='<div class="total"><span>مديونيات الموردين اللي علينا</span><span class="strong'+(supDebt?' warn':'')+'">'+money(supDebt)+'</span></div><div class="total"><span>رصيد الخزنة النقدي</span><span class="strong">'+money(cashBal)+'</span></div><div class="total"><span>إجمالي رصيد البنوك والشيكات</span><span class="strong">'+money(bankBal)+'</span></div><div class="total"><span>ربح المخزون الموجود لو اتباع كله</span><span class="strong">'+money(exp)+'</span></div>'+
    '<div class="total"><span>عدد الأصناف</span><span class="strong">'+S.products.length+'</span></div>'+
    '<div class="total"><span>إجمالي مديونيات العملاء</span><span class="strong"'+(debt?' style="color:var(--red)"':'')+'>'+money(debt)+'</span></div>'+
    '<div class="total"><span>أصناف منخفضة محتاجة شراء</span><span class="strong'+(low.length?' warn':'')+'">'+low.length+'</span></div>'+
@@ -548,15 +645,15 @@ function activateCopy(ev){
 }
 function saveSettings(ev){
   ev.preventDefault();
-  S.shopName=$('sName').value.trim()||'محلي';S.phone=$('sPhone').value.trim();S.address=$('sAddress').value.trim();
+  S.shopName=$('sName').value.trim()||'محلي';S.phone=$('sPhone').value.trim();S.address=$('sAddress').value.trim();if($('sSector'))S.sector=$('sSector').value||'supermarket';
   save();msg('تم حفظ بيانات المحل');renderAll();return false;
 }
 function exportBackup(){
-  var data={app:'إدارة السوبر ماركت',version:1,exportedAt:new Date().toISOString(),products:S.products,customers:S.customers,sales:S.sales,purchases:S.purchases,shopName:S.shopName,phone:S.phone,address:S.address,nextSaleNumber:S.nextSaleNumber,copyCode:(S.copyCode||COPY_CODE),ownerName:(S.ownerName||''),ownerPhone:(S.ownerPhone||''),activatedAt:(S.activatedAt||'')};
+  var data={app:'كاشير الدكان',version:2,exportedAt:new Date().toISOString(),products:S.products,customers:S.customers,sales:S.sales,purchases:S.purchases,suppliers:S.suppliers,treasury:S.treasury,sector:(S.sector||'supermarket'),shopName:S.shopName,phone:S.phone,address:S.address,nextSaleNumber:S.nextSaleNumber,copyCode:(S.copyCode||COPY_CODE),ownerName:(S.ownerName||''),ownerPhone:(S.ownerPhone||''),activatedAt:(S.activatedAt||'')};
   var txt=JSON.stringify(data,null,2);
   $('backupText').value=txt;
   var blob=new Blob([txt],{type:'application/json'});
-  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='supermarket-backup.json';a.click();
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kashir-eldokan-backup.json';a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
   msg('جهزت النسخة الاحتياطية ونزلت كملف، واتنسخت هنا كمان');
 }
@@ -567,16 +664,17 @@ function importBackup(){
     var d=JSON.parse(txt);
     if(!d||!Array.isArray(d.products)||!Array.isArray(d.customers)||!Array.isArray(d.sales)||!Array.isArray(d.purchases))throw 0;
     if(S.activatedAt&&d.copyCode&&S.copyCode&&d.copyCode!==S.copyCode)throw 'copy';
-    S={products:d.products,customers:d.customers,sales:d.sales,purchases:d.purchases,shopName:(d.shopName||'محلي'),phone:d.phone||'',address:d.address||'',nextSaleNumber:(d.nextSaleNumber>=1?d.nextSaleNumber:d.sales.length+1),copyCode:(d.copyCode||COPY_CODE),ownerName:(d.ownerName||S.ownerName||''),ownerPhone:(d.ownerPhone||S.ownerPhone||''),activatedAt:(d.activatedAt||S.activatedAt||''),pinHash:(S.pinHash||''),pinSalt:(S.pinSalt||'')};
+    S={products:d.products,customers:d.customers,sales:d.sales,purchases:d.purchases,suppliers:Array.isArray(d.suppliers)?d.suppliers:[],treasury:Array.isArray(d.treasury)?d.treasury:[],sector:(d.sector&&sectorById(d.sector).id===d.sector?d.sector:'supermarket'),shopName:(d.shopName||'محلي'),phone:d.phone||'',address:d.address||'',nextSaleNumber:(d.nextSaleNumber>=1?d.nextSaleNumber:d.sales.length+1),copyCode:(d.copyCode||COPY_CODE),ownerName:(d.ownerName||S.ownerName||''),ownerPhone:(d.ownerPhone||S.ownerPhone||''),activatedAt:(d.activatedAt||S.activatedAt||''),pinHash:(S.pinHash||''),pinSalt:(S.pinSalt||'')};
+    if(!S.suppliers.length&&S.purchases.length){var sm2={};S.purchases.forEach(function(pr){var nm=(pr.supplier||'بدون مورد').trim()||'بدون مورد';sm2[nm]=(sm2[nm]||0)+(parseFloat(pr.total)||0);});S.suppliers=Object.keys(sm2).map(function(nm){return{id:'sup-'+nm,name:nm,phone:'',balance:sm2[nm]};});}
     if(S.activatedAt&&S.copyCode!==COPY_CODE)S.copyCode=COPY_CODE;
-    cart={};shownSaleId='';editProductId='';editCustomerId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';
+    cart={};shownSaleId='';editProductId='';editCustomerId='';editSupplierId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';
     save();msg('تم استيراد النسخة الاحتياطية بنجاح');renderAll();
   }catch(e){msg(e==='copy'?'النسخة الاحتياطية دي لنسخة عميل تانية ومش هتتستورد في النسخة دي':'النسخة الاحتياطية مش صحيحة أو ناقصة',true);}
 }
 function clearAllData(){
   if(!confirmClear){confirmClear=true;$('clearBtn').textContent='متأكد؟ امسح كل البيانات نهائيًا';msg('دوس تاني على مسح كل البيانات لو متأكد، دي مش هتترجع');return;}
-  var keep={shopName:S.shopName,phone:S.phone,address:S.address,copyCode:(S.copyCode||COPY_CODE),ownerName:(S.ownerName||''),ownerPhone:(S.ownerPhone||''),activatedAt:(S.activatedAt||''),pinHash:(S.pinHash||''),pinSalt:(S.pinSalt||'')};
-  S={products:[],customers:[],sales:[],purchases:[],shopName:keep.shopName,phone:keep.phone,address:keep.address,nextSaleNumber:1,copyCode:keep.copyCode,ownerName:keep.ownerName,ownerPhone:keep.ownerPhone,activatedAt:keep.activatedAt,pinHash:keep.pinHash,pinSalt:keep.pinSalt};
+  var keep={sector:(S.sector||'supermarket'),shopName:S.shopName,phone:S.phone,address:S.address,copyCode:(S.copyCode||COPY_CODE),ownerName:(S.ownerName||''),ownerPhone:(S.ownerPhone||''),activatedAt:(S.activatedAt||''),pinHash:(S.pinHash||''),pinSalt:(S.pinSalt||'')};
+  S={products:[],customers:[],sales:[],purchases:[],suppliers:[],treasury:[],sector:keep.sector,shopName:keep.shopName,phone:keep.phone,address:keep.address,nextSaleNumber:1,copyCode:keep.copyCode,ownerName:keep.ownerName,ownerPhone:keep.ownerPhone,activatedAt:keep.activatedAt,pinHash:keep.pinHash,pinSalt:keep.pinSalt};editSupplierId='';
   cart={};shownSaleId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';$('backupText').value='';
   save();clearProductForm();clearCustomerForm();msg('تم مسح كل بيانات البرنامج، ابدأ من جديد');renderAll();
 }
