@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برنامج إدارة السوبر ماركت</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5ed7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="سوبر ماركت">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f8fd;--panel:#fff;--text:#132235;--muted:#5b6d80;--border:#d7e2ef;--blue:#0b5ed7;--blue2:#073f8c;--red:#d92d20;--green:#067a55}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:24px}
+header p{margin:4px 0 0;opacity:.9;font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+nav button{border:1px solid var(--border);background:#eef4fc;border-radius:999px;padding:9px 14px;font-weight:bold;cursor:pointer;font-family:inherit}
+nav button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+main{max-width:900px;margin:0 auto;padding:16px 12px 90px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:14px}
+.kpi .label{font-size:13px;color:var(--muted);font-weight:bold}
+.kpi .value{font-size:22px;font-weight:bold;margin-top:6px}
+.warn{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:bold;color:var(--muted)}
+.field.full{grid-column:1/-1}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:16px;font-family:inherit;background:#fff;color:var(--text)}
+textarea{min-height:80px}
+button{font-family:inherit;cursor:pointer}
+.primary{width:100%;min-height:50px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-size:16px;font-weight:bold;padding:12px}
+.ghost{min-height:44px;border:1px solid var(--border);border-radius:12px;background:#eef4fc;font-weight:bold;padding:9px 14px}
+.small{min-height:38px;border:1px solid var(--border);border-radius:10px;background:#eef4fc;font-weight:bold;padding:7px 11px;font-size:13px}
+.danger{min-height:38px;border:0;border-radius:10px;background:#fdeceb;color:var(--red);font-weight:bold;padding:7px 11px;font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:0}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.strong{font-weight:bold}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:bold;background:#fdeceb;color:var(--red);white-space:nowrap}
+.badge.ok{background:#e8f7f0;color:var(--green)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pchip{text-align:right;background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;min-height:92px;display:flex;flex-direction:column;gap:5px;justify-content:space-between}
+.pchip:disabled{opacity:.45}
+.pchip .nm{font-weight:bold;font-size:16px}
+.pchip .pr{color:var(--blue);font-weight:bold}
+.pchip .st{font-size:12px;color:var(--muted)}
+.qtybtns{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.qtybtns button{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);background:#eef4fc;font-size:18px;font-weight:bold}
+.total{display:flex;justify-content:space-between;padding:6px 0;font-size:16px}
+.grand{display:flex;justify-content:space-between;font-size:20px;font-weight:bold;border-top:2px solid var(--border);padding-top:10px;margin-top:6px}
+.notice{background:#e8f7f0;color:var(--green);border-radius:12px;padding:11px 12px;font-weight:bold;margin-bottom:12px;line-height:1.6}
+.err{background:#fdeceb;color:var(--red);border-radius:12px;padding:11px 12px;font-weight:bold;margin-bottom:12px;line-height:1.6}
+.empty{text-align:center;color:var(--muted);padding:20px 10px;font-weight:bold;line-height:1.7}
+.receipt{background:#fff;border:1.5px dashed var(--blue);border-radius:16px;padding:16px;margin-bottom:12px}
+.rline{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dotted var(--border)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.seg button{min-height:46px;border-radius:12px;border:1px solid var(--border);background:#eef4fc;font-weight:bold;font-size:15px}
+.seg button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bar{height:12px;border-radius:999px;background:#e3edf8;overflow:hidden;margin:6px 0 12px}
+.bar>div{height:100%;background:var(--blue);border-radius:999px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;line-height:1.8}
+@media print{body>*{display:none!important}#printArea{display:block!important}#printArea *{visibility:visible}}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<header><h1 id="shopTitle">محلي</h1><p id="shopMeta"></p><p>برنامج إدارة السوبر ماركت — محلي بدون سحابة</p><button id="installBtn" type="button" onclick="installApp()" style="display:none;margin-top:10px;background:#fff;color:#0b5ed7;border:0;border-radius:999px;padding:9px 16px;font-weight:bold;cursor:pointer;font-family:inherit">📲 ثبّت البرنامج كتطبيق</button></header>
+<nav id="tabs"></nav>
+<main>
+<div id="msg"></div>
+
+<section id="tab-home">
+<div class="kpis" id="homeKpis"></div>
+<div class="card" id="homeLow"></div>
+<div class="card" id="homeSales"></div>
+</section>
+
+<section id="tab-sales" style="display:none">
+<div id="receiptBox"></div>
+<div class="card">
+<h2>بيع سريع</h2>
+<label class="field"><span>ابحث بالاسم أو الباركود</span><input id="saleSearch" oninput="renderSaleGrid()" placeholder="اكتب اسم الصنف أو امسح الباركود..."></label>
+<div class="chips" id="saleCats"></div>
+<div class="pgrid" id="saleGrid"></div>
+</div>
+<div class="card">
+<h2>فاتورة جديدة</h2>
+<div id="cartBox"></div>
+<div class="grid2" style="margin-top:12px">
+<label class="field"><span>خصم (ج.م)</span><input id="discount" type="number" min="0" step="0.01" placeholder="0" oninput="renderCart()"></label>
+<label class="field"><span>العميل (للببيع الآجل)</span><select id="saleCustomer"></select></label>
+</div>
+<div class="seg"><button type="button" id="payCash" onclick="setPay('نقدي')">نقدي</button><button type="button" id="payCredit" onclick="setPay('آجل')">آجل</button></div>
+<div id="cartTotals" style="margin-top:10px"></div>
+<button class="primary" style="margin-top:12px" onclick="saveSale()">حفظ الفاتورة</button>
+</div>
+<div class="card"><h2>آخر الفواتير</h2><div id="salesList"></div></div>
+</section>
+
+<section id="tab-purchases" style="display:none">
+<div class="card">
+<h2>شراء جديد للمخزن</h2>
+<form class="grid2" style="margin-top:12px" onsubmit="return savePurchase(event)">
+<label class="field full"><span>الصنف</span><select id="purProduct"></select></label>
+<label class="field"><span>المورد</span><input id="purSupplier" placeholder="اسم المورد"></label>
+<label class="field"><span>الكمية</span><input id="purQty" type="number" min="0" step="any" placeholder="0"></label>
+<label class="field full"><span>سعر الشراء للقطعة (ج.م)</span><input id="purBuy" type="number" min="0" step="0.01" placeholder="اتركه فارغ لنفس سعر الشراء الحالي"></label>
+<button class="primary" style="grid-column:1/-1" type="submit">حفظ الشراء وزيادة المخزون</button>
+</form>
+</div>
+<div class="card"><h2>آخر المشتريات</h2><div id="purchasesList"></div></div>
+</section>
+
+<section id="tab-stock" style="display:none">
+<div class="card">
+<h2 id="productFormTitle">إضافة صنف جديد</h2>
+<form class="grid2" style="margin-top:12px" onsubmit="return saveProduct(event)">
+<label class="field full"><span>اسم الصنف</span><input id="pName" placeholder="مثال: أرز فاخر 1 كيلو"></label>
+<label class="field"><span>الباركود / الكود</span><input id="pCode" placeholder="اختياري"></label>
+<label class="field"><span>التصنيف</span><input id="pCategory" value="مواد غذائية"></label>
+<div class="field full"><span>تصنيفات سوبر ماركت جاهزة</span><div class="chips" id="catChips" style="margin:0"></div></div>
+<label class="field"><span>الوحدة</span><select id="pUnit"><option>قطعة</option><option>كيلو</option><option>جرام</option><option>لتر</option><option>علبة</option><option>كيس</option><option>زجاجة</option><option>باكو</option></select></label>
+<label class="field"><span>المورد</span><input id="pSupplier" placeholder="اسم المورد"></label>
+<label class="field"><span>سعر الشراء (ج.م)</span><input id="pBuy" type="number" min="0" step="0.01" placeholder="0"></label>
+<label class="field"><span>سعر البيع (ج.م)</span><input id="pSell" type="number" min="0" step="0.01" placeholder="0"></label>
+<label class="field"><span>الكمية الحالية</span><input id="pStock" type="number" min="0" step="any" placeholder="0"></label>
+<label class="field"><span>حد التنبيه</span><input id="pMin" type="number" min="0" step="any" value="5"></label>
+<button class="primary" id="productSubmit" style="grid-column:1/-1" type="submit">إضافة للمخزن</button>
+<button class="ghost" id="productCancel" style="grid-column:1/-1;display:none" type="button" onclick="clearProductForm()">إلغاء التعديل</button>
+</form>
+</div>
+<div class="card">
+<h2 id="stockTitle">المخزن</h2>
+<label class="field"><span>بحث في المخزن</span><input id="stockSearch" oninput="renderStock()" placeholder="الاسم أو الكود أو التصنيف"></label>
+<div id="stockList" style="margin-top:8px"></div>
+</div>
+</section>
+
+<section id="tab-customers" style="display:none">
+<div class="card">
+<h2 id="customerFormTitle">عميل جديد</h2>
+<form class="grid2" style="margin-top:12px" onsubmit="return saveCustomer(event)">
+<label class="field"><span>الاسم</span><input id="cName" placeholder="اسم العميل"></label>
+<label class="field"><span>رقم الموبايل</span><input id="cPhone" type="tel" placeholder="01..."></label>
+<label class="field full"><span>مديونية سابقة (ج.م)</span><input id="cBalance" type="number" min="0" step="0.01" placeholder="0"></label>
+<button class="primary" id="customerSubmit" style="grid-column:1/-1" type="submit">إضافة العميل</button>
+<button class="ghost" id="customerCancel" style="grid-column:1/-1;display:none" type="button" onclick="clearCustomerForm()">إلغاء التعديل</button>
+</form>
+</div>
+<div class="card">
+<h2 id="customersTitle">العملاء</h2>
+<label class="field"><span>بحث في العملاء</span><input id="customerSearch" oninput="renderCustomers()" placeholder="الاسم أو رقم الموبايل"></label>
+<div id="customersList" style="margin-top:8px"></div>
+</div>
+</section>
+
+<section id="tab-reports" style="display:none">
+<div class="kpis" id="reportKpis"></div>
+<div class="card"><h2>أكثر الأصناف مبيعاً</h2><div id="topSold"></div></div>
+<div class="card"><h2>المخزون والأرباح المتوقعة</h2><div id="reportStock"></div></div>
+</section>
+
+<section id="tab-settings" style="display:none">
+<div class="card">
+<h2>بيانات المحل اللي بتظهر على الفاتورة</h2>
+<p class="muted" style="margin-top:6px">غيّر اسم محلك هنا بمزاجك، وهيظهر فوق البرنامج وعلى كل فاتورة على طول.</p>
+<form style="margin-top:12px" onsubmit="return saveSettings(event)">
+<label class="field"><span>اسم المحل</span><input id="sName" placeholder="مثال: سوبر ماركت النور"></label>
+<label class="field" style="margin-top:10px"><span>رقم الموبايل</span><input id="sPhone" type="tel"></label>
+<label class="field" style="margin-top:10px"><span>العنوان</span><textarea id="sAddress"></textarea></label>
+<button class="primary" style="margin-top:12px" type="submit">حفظ البيانات</button>
+</form>
+</div>
+<div class="card">
+<h2>النسخة الاحتياطية والبيانات</h2>
+<label class="field" style="margin-top:10px"><span>نسخة احتياطية JSON</span><textarea id="backupText" placeholder="دوس تصدير الأول، أو الصق نسخة احتياطية هنا لاستيرادها"></textarea></label>
+<div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+<button class="primary" type="button" onclick="exportBackup()">تصدير النسخة الاحتياطية (تنزيل ملف + نسخ هنا)</button>
+<button class="ghost" type="button" onclick="importBackup()">استيراد النسخة الاحتياطية</button>
+<button class="danger" id="clearBtn" type="button" style="min-height:48px" onclick="clearAllData()">مسح كل البيانات</button>
+</div>
+</div>
+<div class="card">
+<h2>طريقة الاستخدام</h2>
+<p class="muted">1) من «الإعدادات» اكتب اسم المحل ورقمه وعنوانه. 2) من «المخزن» أضف الأصناف بالباركود والتصنيف والوحدة وسعر الشراء والبيع والكمية. 3) من «المشتريات» زوّد المخزون لما تشتري من مورد. 4) من «المبيعات» اختر الأصناف وابحث بالباركود واحفظ الفاتورة نقدي أو آجل. 5) من «العملاء» تابع المديونيات وسجّل الدفع كلي أو جزئي. 6) من «التقارير» تابع المبيعات والأرباح والأصناف المنخفضة. البيانات محفوظة على هذا الجهاز في المتصفح فقط بدون سحابة، واعمل نسخة احتياطية من «الإعدادات» بانتظام. ولتثبيت البرنامج كتطبيق على الموبايل: افتح الرابط في Chrome واختر «تثبيت التطبيق»، وفي آيفون من قائمة Safari اختر «إضافة إلى الشاشة الرئيسية».</p>
+</div>
+</section>
+</main>
+<footer>برنامج إدارة السوبر ماركت — يعمل محليًا بدون سحابة وبدون إنترنت بعد الفتح الأول.<br>البيانات محفوظة على هذا الجهاز/المتصفح فقط.</footer>
+<div id="printArea"></div>
+
+<script>
+var KEY='supermarketManagerV1';
+var CATS=['مواد غذائية','مشروبات','ألبان وأجبان','لحوم ومجمدات','مخبوزات وحلويات','منظفات','عناية شخصية','أدوات منزلية'];
+var TABS=[['home','الرئيسية'],['sales','المبيعات'],['purchases','المشتريات'],['stock','المخزن'],['customers','العملاء'],['reports','التقارير'],['settings','الإعدادات']];
+var S=load(), cart={}, payment='نقدي', saleCat='', shownSaleId='', editProductId='', editCustomerId='', confirmClear=false;
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return d;}catch(e){}return{products:[],customers:[],sales:[],purchases:[],shopName:'محلي',phone:'',address:'',nextSaleNumber:1};}
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function uid(p){return p+'-'+Date.now()+'-'+Math.floor(Math.random()*100000);}
+function money(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م';}
+function dl(ts){return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(ts);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function $(id){return document.getElementById(id);}
+function msg(t,ok){$('msg').innerHTML=t?'<div class="'+(ok?'err':'notice')+'">'+esc(t)+'</div>':'';window.scrollTo(0,0);}
+function prod(id){return S.products.find(function(p){return p.id===id;});}
+function cust(id){return S.customers.find(function(c){return c.id===id;});}
+function lowStock(){return S.products.filter(function(p){return p.stock<=p.minStock;});}
+function salesTotal(){return S.sales.reduce(function(a,s){return a+s.total;},0);}
+
+function renderTabs(){
+  $('tabs').innerHTML=TABS.map(function(t){return '<button type="button" data-tab="'+t[0]+'" onclick="goTab(\''+t[0]+'\')">'+t[1]+'</button>';}).join('');
+  $('shopTitle').textContent=S.shopName||'محلي';
+  document.title=(S.shopName||'محلي')+' — إدارة السوبر ماركت';
+  $('shopMeta').textContent=[S.address,S.phone].filter(Boolean).join(' · ');
+  $('sName').value=S.shopName;$('sPhone').value=S.phone;$('sAddress').value=S.address;
+}
+function goTab(k){
+  TABS.forEach(function(t){$('tab-'+t[0]).style.display=t[0]===k?'block':'none';});
+  document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===k);});
+  msg('');renderAll();
+}
+function renderAll(){renderTabs();renderHome();renderSaleMeta();renderSaleGrid();renderCart();renderSalesList();renderPurchaseForm();renderPurchases();renderCatChips();renderStock();renderCustomers();renderReports();}
+
+function receiptHTML(s){
+  var h='<div class="receipt"><div style="text-align:center;font-weight:bold;font-size:18px">'+esc(S.shopName)+'</div>';
+  h+='<div class="muted" style="text-align:center">'+esc([S.phone,S.address].filter(Boolean).join(' · '))+'</div>';
+  h+='<div class="rline"><span>رقم الفاتورة</span><span class="strong">'+esc(s.number)+'</span></div>';
+  h+='<div class="rline"><span>التاريخ</span><span>'+dl(s.createdAt)+'</span></div>';
+  h+='<div class="rline"><span>العميل</span><span>'+esc(s.customerName)+'</span></div>';
+  s.items.forEach(function(i){h+='<div class="rline"><span>'+esc(i.name)+' × '+i.qty+(i.unit?' '+esc(i.unit):'')+'</span><span>'+money(i.price*i.qty)+'</span></div>';});
+  if(s.discount>0)h+='<div class="rline"><span>خصم</span><span>- '+money(s.discount)+'</span></div>';
+  h+='<div class="grand"><span>الإجمالي</span><span>'+money(s.total)+'</span></div>';
+  h+='<div class="muted">'+(s.paymentMethod==='نقدي'?'تم الدفع نقداً':'آجل — المتبقي '+money(s.remaining))+'</div>';
+  h+='<div class="btns"><button type="button" class="small" onclick="printSale(\''+s.id+'\')">طباعة الفاتورة</button></div></div>';
+  return h;
+}
+function viewSale(id){shownSaleId=id;renderReceipt();}
+function renderReceipt(){
+  var s=S.sales.find(function(x){return x.id===shownSaleId;});
+  $('receiptBox').innerHTML=s?receiptHTML(s):'';
+  $('printArea').innerHTML=s?receiptHTML(s):'';
+}
+function printSale(id){viewSale(id);setTimeout(function(){window.print();},60);}
+
+function renderHome(){
+  var low=lowStock();
+  $('homeKpis').innerHTML=
+   '<div class="kpi"><div class="label">إجمالي المبيعات</div><div class="value">'+money(salesTotal())+'</div></div>'+
+   '<div class="kpi"><div class="label">عدد الفواتير</div><div class="value">'+S.sales.length+'</div></div>'+
+   '<div class="kpi"><div class="label">أصناف المخزن</div><div class="value">'+S.products.length+'</div></div>'+
+   '<div class="kpi"><div class="label">مخزون منخفض</div><div class="value warn">'+low.length+'</div></div>';
+  $('homeLow').innerHTML='<h2>تنبيهات المخزون المنخفض</h2>'+(low.length?low.map(function(p){return '<div class="row"><div><div class="strong">'+esc(p.name)+'</div><div class="muted">الحد الأدنى '+p.minStock+'</div></div><span class="badge">باقي '+p.stock+'</span></div>';}).join(''):'<div class="empty">مفيش أصناف منخفضة دلوقتي.</div>');
+  var last=S.sales.slice(-3).reverse();
+  $('homeSales').innerHTML='<h2>أحدث الفواتير</h2>'+(last.length?last.map(saleRow).join(''):'<div class="empty">لسه مفيش فواتير. ابدأ من شاشة المبيعات.</div>');
+}
+function saleRow(s){
+  return '<div class="row"><div><div class="strong">'+esc(s.number)+' · '+esc(s.customerName)+'</div><div class="muted">'+dl(s.createdAt)+' · '+esc(s.paymentMethod)+(s.remaining>0?' · متبقي '+money(s.remaining):'')+'</div></div><div style="text-align:left"><span class="strong">'+money(s.total)+'</span><div><button type="button" class="small" style="margin-top:6px" onclick="viewSale(\''+s.id+'\');goTab(\'sales\')">عرض الفاتورة</button></div></div></div>';
+}
+
+function renderSaleMeta(){
+  var cats=[...new Set(S.products.map(function(p){return p.category;}).filter(Boolean))];
+  $('saleCats').innerHTML='<button type="button" class="'+(!saleCat?'small active':'small')+'" onclick="saleCat=\'\';renderSaleMeta();renderSaleGrid()">الكل</button>'+cats.map(function(c){return '<button type="button" class="small'+(saleCat===c?' active':'')+'" onclick="saleCat=\''+esc(c)+'\';renderSaleMeta();renderSaleGrid()">'+esc(c)+'</button>';}).join('');
+  var sc=$('saleCustomer');var cur=sc.value;
+  sc.innerHTML='<option value="">عميل نقدي</option>'+S.customers.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>';}).join('');
+  if(cust(cur))sc.value=cur;
+  $('payCash').classList.toggle('active',payment==='نقدي');
+  $('payCredit').classList.toggle('active',payment==='آجل');
+}
+function renderSaleGrid(){
+  var q=($('saleSearch').value||'').trim();
+  var list=S.products.filter(function(p){return (!q||p.name.indexOf(q)>-1||String(p.code).indexOf(q)>-1)&&(!saleCat||p.category===saleCat);});
+  $('saleGrid').innerHTML=list.length?list.map(function(p){
+    return '<button type="button" class="pchip" '+(p.stock<=0?'disabled':'')+' onclick="addToCart(\''+p.id+'\')"><span class="nm">'+esc(p.name)+'</span><span class="pr">'+money(p.sellPrice)+'</span><span class="st">'+(p.stock>0?('متاح '+p.stock+' '+(p.unit||'')):'نفد من المخزن')+'</span></button>';
+  }).join(''):'<div class="empty">مفيش أصناف مطابقة للبحث.</div>';
+}
+function addToCart(id){
+  var p=prod(id);if(!p)return;
+  if(p.stock<=0){msg('الصنف '+p.name+' نفد من المخزن',true);return;}
+  var n=(cart[id]||0)+1;
+  if(n>p.stock){msg('الكمية المتاحة من '+p.name+' هي '+p.stock+' فقط',true);return;}
+  cart[id]=n;msg('');renderCart();
+}
+function chQty(id,d){
+  var p=prod(id);var n=(cart[id]||0)+d;
+  if(n<=0){delete cart[id];}
+  else if(p&&n>p.stock){msg('الكمية المتاحة من '+p.name+' هي '+p.stock+' فقط',true);return;}
+  else cart[id]=n;
+  renderCart();
+}
+function cartLines(){return Object.keys(cart).map(function(id){var p=prod(id);return p?{p:p,qty:cart[id]}:null;}).filter(Boolean);}
+function renderCart(){
+  var lines=cartLines();
+  var sub=lines.reduce(function(a,l){return a+l.p.sellPrice*l.qty;},0);
+  var disc=Math.min(Math.max(0,parseFloat($('discount')?$('discount').value:0)||0),sub);
+  $('cartBox').innerHTML=lines.length?lines.map(function(l){
+    return '<div class="row"><div><div class="strong">'+esc(l.p.name)+'</div><div class="muted">'+money(l.p.sellPrice)+' × '+l.qty+' = '+money(l.p.sellPrice*l.qty)+'</div></div><div class="qtybtns"><button type="button" onclick="chQty(\''+l.p.id+'\',-1)">−</button><span class="strong">'+l.qty+'</span><button type="button" onclick="chQty(\''+l.p.id+'\',1)">+</button></div></div>';
+  }).join(''):'<div class="empty">السلة فاضية. اختر أصناف من الأعلى.</div>';
+  $('cartTotals').innerHTML='<div class="total"><span>المجموع قبل الخصم</span><span>'+money(sub)+'</span></div>'+(disc>0?'<div class="total"><span>الخصم</span><span>- '+money(disc)+'</span></div>':'')+'<div class="grand"><span>الإجمالي</span><span>'+money(sub-disc)+'</span></div>';
+}
+function setPay(m){payment=m;renderSaleMeta();}
+function saveSale(){
+  var lines=cartLines();
+  if(!lines.length){msg('أضف صنف واحد على الأقل للسلة أولاً',true);return;}
+  var cid=$('saleCustomer').value;
+  if(payment==='آجل'&&!cid){msg('اختر العميل أولاً عشان البيع الآجل يتسجل عليه',true);return;}
+  var sub=lines.reduce(function(a,l){return a+l.p.sellPrice*l.qty;},0);
+  var disc=Math.min(Math.max(0,parseFloat($('discount').value)||0),sub);
+  var total=sub-disc;var c=payment==='آجل'?cust(cid):null;
+  var sale={id:uid('s'),number:'INV-'+String(S.nextSaleNumber).padStart(4,'0'),createdAt:Date.now(),customerId:payment==='آجل'?cid:'',customerName:c?c.name:'عميل نقدي',paymentMethod:payment,items:lines.map(function(l){return{productId:l.p.id,name:l.p.name,qty:l.qty,price:l.p.sellPrice,buyPrice:l.p.buyPrice,unit:l.p.unit||''};}),subtotal:sub,discount:disc,total:total,paid:payment==='آجل'?0:total,remaining:payment==='آجل'?total:0};
+  lines.forEach(function(l){l.p.stock=Math.max(0,l.p.stock-l.qty);});
+  if(c)c.balance+=total;
+  S.sales.push(sale);S.nextSaleNumber++;
+  cart={};$('discount').value='';$('saleCustomer').value='';payment='نقدي';shownSaleId=sale.id;
+  save();msg('تم حفظ الفاتورة '+sale.number+' بقيمة '+money(sale.total));renderAll();
+}
+function renderSalesList(){
+  var list=S.sales.slice(-10).reverse();
+  $('salesList').innerHTML=list.length?list.map(function(s){return '<div class="row"><div><div class="strong">'+esc(s.number)+' · '+esc(s.customerName)+'</div><div class="muted">'+dl(s.createdAt)+' · '+esc(s.paymentMethod)+(s.remaining>0?' · متبقي '+money(s.remaining):'')+'</div></div><div style="text-align:left"><span class="strong">'+money(s.total)+'</span><div><button type="button" class="small" style="margin-top:6px" onclick="viewSale(\''+s.id+'\');window.scrollTo(0,0)">عرض الفاتورة</button></div></div></div>';}).join(''):'<div class="empty">لسه مفيش فواتير.</div>';
+  renderReceipt();
+}
+
+function renderPurchaseForm(){
+  var sel=$('purProduct');var cur=sel.value;
+  sel.innerHTML=S.products.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join('');
+  if(prod(cur))sel.value=cur;
+}
+function savePurchase(ev){
+  ev.preventDefault();
+  var p=prod($('purProduct').value)||S.products[0];
+  var qty=parseFloat($('purQty').value)||0;
+  if(!p){msg('أضف أصناف للمخزن أولاً',true);return false;}
+  if(qty<=0){msg('اكتب كمية شراء صحيحة',true);return false;}
+  var buy=parseFloat($('purBuy').value)||0;
+  var price=buy>0?buy:p.buyPrice;
+  p.stock+=qty;p.buyPrice=price;
+  S.purchases.push({id:uid('pur'),createdAt:Date.now(),supplier:$('purSupplier').value.trim()||p.supplier||'بدون مورد',productId:p.id,productName:p.name,qty:qty,buyPrice:price,total:qty*price});
+  $('purQty').value='';$('purBuy').value='';$('purSupplier').value='';
+  save();msg('تمت إضافة '+qty+' من '+p.name+' للمخزن');renderAll();return false;
+}
+function renderPurchases(){
+  var list=S.purchases.slice(-10).reverse();
+  $('purchasesList').innerHTML=list.length?list.map(function(p){return '<div class="row"><div><div class="strong">'+esc(p.productName)+'</div><div class="muted">'+esc(p.supplier)+' · '+dl(p.createdAt)+'</div></div><div style="text-align:left"><div class="strong">'+money(p.total)+'</div><div class="muted">'+p.qty+' · '+money(p.buyPrice)+'</div></div></div>';}).join(''):'<div class="empty">لسه مفيش مشتريات مسجلة.</div>';
+}
+
+function renderCatChips(){
+  $('catChips').innerHTML=CATS.map(function(c){return '<button type="button" class="small'+($('pCategory').value===c?' active':'')+'" onclick="document.getElementById(\'pCategory\').value=\''+esc(c)+'\';renderCatChips()">'+esc(c)+'</button>';}).join('');
+}
+function clearProductForm(){
+  editProductId='';
+  ['pName','pCode','pBuy','pSell','pStock','pSupplier'].forEach(function(id){$(id).value='';});
+  $('pCategory').value='مواد غذائية';$('pUnit').value='قطعة';$('pMin').value='5';
+  $('productFormTitle').textContent='إضافة صنف جديد';$('productSubmit').textContent='إضافة للمخزن';$('productCancel').style.display='none';
+  renderCatChips();
+}
+function startEditProduct(id){
+  var p=prod(id);if(!p)return;editProductId=id;
+  $('pName').value=p.name;$('pCode').value=p.code||'';$('pCategory').value=p.category||'مواد غذائية';
+  $('pUnit').value=p.unit||'قطعة';$('pBuy').value=p.buyPrice;$('pSell').value=p.sellPrice;
+  $('pStock').value=p.stock;$('pMin').value=p.minStock;$('pSupplier').value=p.supplier||'';
+  $('productFormTitle').textContent='تعديل الصنف';$('productSubmit').textContent='حفظ تعديل الصنف';$('productCancel').style.display='block';
+  msg('تعديل '+p.name);renderCatChips();window.scrollTo(0,0);
+}
+function saveProduct(ev){
+  ev.preventDefault();
+  var name=$('pName').value.trim();var sell=parseFloat($('pSell').value)||0;
+  if(!name){msg('اكتب اسم الصنف',true);return false;}
+  if(sell<=0){msg('اكتب سعر بيع صحيح للصنف',true);return false;}
+  var data={name:name,code:$('pCode').value.trim()||String(Date.now()),category:$('pCategory').value.trim()||'عام',unit:$('pUnit').value,buyPrice:Math.max(0,parseFloat($('pBuy').value)||0),sellPrice:sell,stock:Math.max(0,parseFloat($('pStock').value)||0),minStock:Math.max(0,parseFloat($('pMin').value)||0),supplier:$('pSupplier').value.trim()};
+  if(editProductId){var p=prod(editProductId);Object.keys(data).forEach(function(k){p[k]=data[k];});msg('تم تعديل '+name);}
+  else{data.id=uid('p');S.products.push(data);msg('تمت إضافة '+name+' للمخزن');}
+  save();clearProductForm();renderAll();return false;
+}
+function adjStock(id,d){var p=prod(id);if(p){p.stock=Math.max(0,p.stock+d);save();renderAll();}}
+function delProduct(id){var p=prod(id);S.products=S.products.filter(function(x){return x.id!==id;});delete cart[id];if(editProductId===id)clearProductForm();save();msg('تم حذف '+(p?p.name:'الصنف')+' من المخزن');renderAll();}
+function renderStock(){
+  $('stockTitle').textContent='المخزن ('+S.products.length+') — منخفض: '+lowStock().length;
+  var q=($('stockSearch').value||'').trim();
+  var list=S.products.filter(function(p){return !q||p.name.indexOf(q)>-1||String(p.code).indexOf(q)>-1||p.category.indexOf(q)>-1;});
+  $('stockList').innerHTML=list.length?list.map(function(p){
+    var low=p.stock<=p.minStock;
+    return '<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="strong">'+esc(p.name)+'</div><div class="muted">'+esc(p.category)+' · كود '+esc(p.code||'—')+(p.supplier?' · '+esc(p.supplier):'')+'</div><div class="muted">شراء '+money(p.buyPrice)+' · بيع '+money(p.sellPrice)+' · ربح القطعة '+money(p.sellPrice-p.buyPrice)+'</div><div class="btns"><button type="button" class="small" onclick="startEditProduct(\''+p.id+'\')">تعديل</button><button type="button" class="small" onclick="adjStock(\''+p.id+'\',1)">+ قطعة</button><button type="button" class="small" onclick="adjStock(\''+p.id+'\',-1)">− قطعة</button><button type="button" class="danger" onclick="delProduct(\''+p.id+'\')">حذف</button></div></div><div style="text-align:left"><div class="strong"'+(low?' style="color:var(--red)"':'')+'>'+p.stock+' '+(p.unit||'')+'</div><span class="badge'+(low?'':' ok')+'">'+(low?'منخفض':'متاح')+'</span></div></div>';
+  }).join(''):'<div class="empty">مفيش أصناف مطابقة. أضف أصناف من الأعلى.</div>';
+}
+
+function clearCustomerForm(){
+  editCustomerId='';$('cName').value='';$('cPhone').value='';$('cBalance').value='';
+  $('customerFormTitle').textContent='عميل جديد';$('customerSubmit').textContent='إضافة العميل';$('customerCancel').style.display='none';
+}
+function startEditCustomer(id){
+  var c=cust(id);if(!c)return;editCustomerId=id;
+  $('cName').value=c.name;$('cPhone').value=c.phone||'';$('cBalance').value=c.balance;
+  $('customerFormTitle').textContent='تعديل العميل';$('customerSubmit').textContent='حفظ تعديل العميل';$('customerCancel').style.display='block';
+  msg('تعديل '+c.name);window.scrollTo(0,0);
+}
+function saveCustomer(ev){
+  ev.preventDefault();
+  var name=$('cName').value.trim();
+  if(!name){msg('اكتب اسم العميل',true);return false;}
+  var data={name:name,phone:$('cPhone').value.trim(),balance:Math.max(0,parseFloat($('cBalance').value)||0)};
+  if(editCustomerId){var c=cust(editCustomerId);c.name=data.name;c.phone=data.phone;c.balance=data.balance;msg('تم تعديل العميل '+name);}
+  else{data.id=uid('c');S.customers.push(data);msg('تمت إضافة العميل '+name);}
+  save();clearCustomerForm();renderAll();return false;
+}
+function delCustomer(id){
+  var c=cust(id);
+  if(c&&c.balance>0){msg('لا يمكن حذف '+c.name+' وعليه مديونية',true);return;}
+  S.customers=S.customers.filter(function(x){return x.id!==id;});
+  if(editCustomerId===id)clearCustomerForm();
+  save();msg('تم حذف العميل '+(c?c.name:''));renderAll();
+}
+function payAmount(id){
+  var c=cust(id);var inp=document.getElementById('pay-'+id);
+  var amt=parseFloat(inp?inp.value:0)||0;
+  if(!c||amt<=0||amt>c.balance){msg('اكتب مبلغ سداد صحيح أقل من أو يساوي المديونية',true);return;}
+  applyPay(c,amt);save();msg('تم تسجيل سداد '+money(amt)+' من '+c.name);renderAll();
+}
+function payFull(id){var c=cust(id);if(!c)return;applyPay(c,c.balance);save();msg('تم تسجيل سداد مديونية '+c.name);renderAll();}
+function applyPay(c,amt){
+  amt=Math.min(Math.max(0,amt),c.balance);var left=amt;
+  S.sales.forEach(function(s){if(s.customerId===c.id&&s.remaining>0&&left>0){var pay=Math.min(left,s.remaining);left-=pay;s.paid+=pay;s.remaining-=pay;}});
+  c.balance=Math.max(0,c.balance-amt);
+}
+function renderCustomers(){
+  $('customersTitle').textContent='العملاء ('+S.customers.length+')';
+  var q=($('customerSearch').value||'').trim();
+  var list=S.customers.filter(function(c){return !q||c.name.indexOf(q)>-1||String(c.phone).indexOf(q)>-1;});
+  $('customersList').innerHTML=list.length?list.map(function(c){
+    var pay=c.balance>0?'<div class="strong" style="color:var(--red)">'+money(c.balance)+'</div><input id="pay-'+c.id+'" type="number" min="0" step="0.01" placeholder="مبلغ السداد" style="min-height:40px;margin-top:6px" aria-label="مبلغ سداد '+esc(c.name)+'"><div style="margin-top:6px;display:flex;flex-direction:column;gap:6px"><button type="button" class="small" onclick="payAmount(\''+c.id+'\')">دفع جزئي</button><button type="button" class="small" onclick="payFull(\''+c.id+'\')">تسجيل سداد كامل</button></div>':'<span class="badge ok">خالص</span>';
+    return '<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="strong">'+esc(c.name)+'</div><div class="muted">'+esc(c.phone||'بدون رقم')+'</div><div class="btns"><button type="button" class="small" onclick="startEditCustomer(\''+c.id+'\')">تعديل</button><button type="button" class="danger" onclick="delCustomer(\''+c.id+'\')">حذف</button></div></div><div style="text-align:left;min-width:130px">'+pay+'</div></div>';
+  }).join(''):(S.customers.length?'<div class="empty">مفيش عملاء مطابقة للبحث.</div>':'<div class="empty">لسه مفيش عملاء مسجلين.</div>');
+}
+
+function renderReports(){
+  var profit=S.sales.reduce(function(a,s){return a+s.items.reduce(function(x,i){return x+(i.price-i.buyPrice)*i.qty;},0)-s.discount;},0);
+  var pur=S.purchases.reduce(function(a,p){return a+p.total;},0);
+  var stockVal=S.products.reduce(function(a,p){return a+p.stock*p.buyPrice;},0);
+  var debt=S.customers.reduce(function(a,c){return a+Math.max(0,c.balance);},0);
+  $('reportKpis').innerHTML=
+   '<div class="kpi"><div class="label">إجمالي المبيعات</div><div class="value">'+money(salesTotal())+'</div></div>'+
+   '<div class="kpi"><div class="label">ربح تقديري من المبيعات</div><div class="value">'+money(profit)+'</div></div>'+
+   '<div class="kpi"><div class="label">إجمالي المشتريات</div><div class="value">'+money(pur)+'</div></div>'+
+   '<div class="kpi"><div class="label">قيمة المخزون بالشراء</div><div class="value">'+money(stockVal)+'</div></div>';
+  var map={};S.sales.forEach(function(s){s.items.forEach(function(i){map[i.name]=(map[i.name]||0)+i.qty;});});
+  var top=Object.keys(map).map(function(k){return{name:k,qty:map[k]};}).sort(function(a,b){return b.qty-a.qty;}).slice(0,5);
+  var max=top.length?top[0].qty:1;
+  $('topSold').innerHTML=top.length?top.map(function(i){return '<div class="row" style="border:0;padding:4px 0"><span class="strong">'+esc(i.name)+'</span><span class="muted">'+i.qty+' قطعة</span></div><div class="bar"><div style="width:'+Math.max(8,Math.round(i.qty/max*100))+'%"></div></div>';}).join(''):'<div class="empty">لسه مفيش مبيعات كفاية للرسم.</div>';
+  var exp=S.products.reduce(function(a,p){return a+p.stock*(p.sellPrice-p.buyPrice);},0);
+  var low=lowStock();
+  $('reportStock').innerHTML='<div class="total"><span>ربح المخزون الموجود لو اتباع كله</span><span class="strong">'+money(exp)+'</span></div>'+
+   '<div class="total"><span>عدد الأصناف</span><span class="strong">'+S.products.length+'</span></div>'+
+   '<div class="total"><span>إجمالي مديونيات العملاء</span><span class="strong"'+(debt?' style="color:var(--red)"':'')+'>'+money(debt)+'</span></div>'+
+   '<div class="total"><span>أصناف منخفضة محتاجة شراء</span><span class="strong'+(low.length?' warn':'')+'">'+low.length+'</span></div>'+
+   low.map(function(p){return '<div class="row"><span class="strong">'+esc(p.name)+'</span><span class="badge">باقي '+p.stock+'</span></div>';}).join('');
+}
+
+function saveSettings(ev){
+  ev.preventDefault();
+  S.shopName=$('sName').value.trim()||'محلي';S.phone=$('sPhone').value.trim();S.address=$('sAddress').value.trim();
+  save();msg('تم حفظ بيانات المحل');renderAll();return false;
+}
+function exportBackup(){
+  var data={app:'إدارة السوبر ماركت',version:1,exportedAt:new Date().toISOString(),products:S.products,customers:S.customers,sales:S.sales,purchases:S.purchases,shopName:S.shopName,phone:S.phone,address:S.address,nextSaleNumber:S.nextSaleNumber};
+  var txt=JSON.stringify(data,null,2);
+  $('backupText').value=txt;
+  var blob=new Blob([txt],{type:'application/json'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='supermarket-backup.json';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  msg('جهزت النسخة الاحتياطية ونزلت كملف، واتنسخت هنا كمان');
+}
+function importBackup(){
+  var txt=$('backupText').value.trim();
+  if(!txt){msg('الصق النسخة الاحتياطية الأول',true);return;}
+  try{
+    var d=JSON.parse(txt);
+    if(!d||!Array.isArray(d.products)||!Array.isArray(d.customers)||!Array.isArray(d.sales)||!Array.isArray(d.purchases))throw 0;
+    S={products:d.products,customers:d.customers,sales:d.sales,purchases:d.purchases,shopName:(d.shopName||'محلي'),phone:d.phone||'',address:d.address||'',nextSaleNumber:(d.nextSaleNumber>=1?d.nextSaleNumber:d.sales.length+1)};
+    cart={};shownSaleId='';editProductId='';editCustomerId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';
+    save();msg('تم استيراد النسخة الاحتياطية بنجاح');renderAll();
+  }catch(e){msg('النسخة الاحتياطية مش صحيحة أو ناقصة',true);}
+}
+function clearAllData(){
+  if(!confirmClear){confirmClear=true;$('clearBtn').textContent='متأكد؟ امسح كل البيانات نهائيًا';msg('دوس تاني على مسح كل البيانات لو متأكد، دي مش هتترجع');return;}
+  var keep={shopName:S.shopName,phone:S.phone,address:S.address};
+  S={products:[],customers:[],sales:[],purchases:[],shopName:keep.shopName,phone:keep.phone,address:keep.address,nextSaleNumber:1};
+  cart={};shownSaleId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';$('backupText').value='';
+  save();clearProductForm();clearCustomerForm();msg('تم مسح كل بيانات البرنامج، ابدأ من جديد');renderAll();
+}
+
+var deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstallPrompt=e;var b=$('installBtn');if(b)b.style.display='block';});
+function installApp(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();if(deferredInstallPrompt.userChoice)deferredInstallPrompt.userChoice.then(function(){});deferredInstallPrompt=null;var b=$('installBtn');if(b)b.style.display='none';}else{msg('لو زر التثبيت مش ظاهر: افتح قائمة المتصفح واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');}}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+
+renderAll();goTab('home');
+</script>
+</body>
+</html>
