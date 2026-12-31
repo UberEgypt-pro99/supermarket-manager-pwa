@@ -71,9 +71,11 @@ button{font-family:inherit;cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;line-height:1.8}
 @media print{body>*{display:none!important}#printArea{display:block!important}#printArea *{visibility:visible}}
 #printArea{display:none}
+.lockScreen{position:fixed;inset:0;background:#0b5ed7;color:#fff;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}.lockScreen.show{display:flex}.lockCard{background:#fff;color:#111;border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}.lockCard input{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:10px;font-size:18px;text-align:center;box-sizing:border-box}
 </style>
 </head>
 <body>
+<div id="lockScreen" class="lockScreen"><div class="lockCard"><h2>البرنامج مقفول</h2><p class="muted">اكتب الكود السري بتاعك اللي عملته على الجهاز ده بس عشان تفتح البرنامج.</p><input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الكود السري" onkeydown="if(event.key==='Enter')unlockWithPin()"><button class="primary" type="button" onclick="unlockWithPin()" style="width:100%">فتح البرنامج</button><p id="unlockMsg" class="muted" style="margin-top:10px"></p></div></div>
 <header><h1 id="shopTitle">محلي</h1><p id="shopMeta"></p><p>برنامج إدارة السوبر ماركت — محلي بدون سحابة</p><button id="installBtn" type="button" onclick="installApp()" style="display:none;margin-top:10px;background:#fff;color:#0b5ed7;border:0;border-radius:999px;padding:9px 16px;font-weight:bold;cursor:pointer;font-family:inherit">📲 ثبّت البرنامج كتطبيق</button></header>
 <nav id="tabs"></nav>
 <main>
@@ -192,6 +194,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 </form>
 </div>
 <div class="card">
+<h2>الكود السري المحلي بتاعك</h2>
+<p class="muted" style="margin-top:6px">الكود السري ده أنت بتعمله بنفسك على الجهاز ده بس، وبيتحفظ على جهازك بس ومش بيتبعت لأي سيرفر. من غير الكود ده البرنامج مش هيفتح على الجهاز ده. احفظه كويس — لو نسيته مش هيقدر حد يرجعهولك، لأن مفيش سيرفر بيحتفظ بيه.</p>
+<p style="margin-top:10px"><strong>حالة القفل:</strong> <span id="pinStatus" class="muted">لسه مفيش كود سري متعمل على الجهاز ده.</span></p>
+<form style="margin-top:12px" onsubmit="return setPin(event)">
+<label class="field"><span id="pinCurrentLabel" style="display:none">الكود الحالي</span><input id="pinCurrent" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الكود الحالي (لو بتغيره أو بتلغيه)" style="display:none"></label>
+<label class="field" style="margin-top:10px"><span>الكود السري الجديد (4 أرقام على الأقل)</span><input id="pinNew" type="password" inputmode="numeric" autocomplete="new-password" placeholder="مثال: 1234"></label>
+<label class="field" style="margin-top:10px"><span>أكّد الكود السري تاني</span><input id="pinConfirm" type="password" inputmode="numeric" autocomplete="new-password" placeholder="اكتبه تاني"></label>
+<button class="primary" id="pinSubmit" style="margin-top:12px" type="submit">عمل الكود السري وقفل البرنامج</button>
+</form>
+<button class="ghost" id="lockNowBtn" type="button" style="margin-top:10px;display:none;width:100%" onclick="lockNow()">قفل البرنامج دلوقتي</button>
+<button class="danger" id="removePinBtn" type="button" style="margin-top:10px;display:none;width:100%" onclick="removePin()">إلغاء الكود السري</button>
+</div>
+<div class="card">
 <h2>النسخة الاحتياطية والبيانات</h2>
 <label class="field" style="margin-top:10px"><span>نسخة احتياطية JSON</span><textarea id="backupText" placeholder="دوس تصدير الأول، أو الصق نسخة احتياطية هنا لاستيرادها"></textarea></label>
 <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
@@ -202,11 +217,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 </div>
 <div class="card">
 <h2>طريقة الاستخدام</h2>
-<p class="muted">0) فعّل «نسخة عميل واحد» باسم صاحب المحل مرة واحدة على الجهاز. 1) من «الإعدادات» اكتب اسم المحل ورقمه وعنوانه. 2) من «المخزن» أضف الأصناف بالباركود والتصنيف والوحدة وسعر الشراء والبيع والكمية. 3) من «المشتريات» زوّد المخزون لما تشتري من مورد. 4) من «المبيعات» اختر الأصناف وابحث بالباركود واحفظ الفاتورة نقدي أو آجل. 5) من «العملاء» تابع المديونيات وسجّل الدفع كلي أو جزئي. 6) من «التقارير» تابع المبيعات والأرباح والأصناف المنخفضة. البيانات محفوظة على هذا الجهاز في المتصفح فقط بدون سحابة، واعمل نسخة احتياطية من «الإعدادات» بانتظام. ولتثبيت البرنامج كتطبيق على الموبايل: افتح الرابط في Chrome واختر «تثبيت التطبيق»، وفي آيفون من قائمة Safari اختر «إضافة إلى الشاشة الرئيسية».</p>
+<p class="muted">0) فعّل «نسخة عميل واحد» باسم صاحب المحل مرة واحدة على الجهاز، واعمل كود سري محلي جديد في «الإعدادات» بيتحفظ على جهازك بس عشان يقفل البرنامج ويفتحه بالكود بتاعك. 1) من «الإعدادات» اكتب اسم المحل ورقمه وعنوانه. 2) من «المخزن» أضف الأصناف بالباركود والتصنيف والوحدة وسعر الشراء والبيع والكمية. 3) من «المشتريات» زوّد المخزون لما تشتري من مورد. 4) من «المبيعات» اختر الأصناف وابحث بالباركود واحفظ الفاتورة نقدي أو آجل. 5) من «العملاء» تابع المديونيات وسجّل الدفع كلي أو جزئي. 6) من «التقارير» تابع المبيعات والأرباح والأصناف المنخفضة. البيانات محفوظة على هذا الجهاز في المتصفح فقط بدون سحابة، واعمل نسخة احتياطية من «الإعدادات» بانتظام. ولتثبيت البرنامج كتطبيق على الموبايل: افتح الرابط في Chrome واختر «تثبيت التطبيق»، وفي آيفون من قائمة Safari اختر «إضافة إلى الشاشة الرئيسية».</p>
 </div>
 </section>
 </main>
-<footer>برنامج إدارة السوبر ماركت — يعمل محليًا بدون سحابة وبدون إنترنت بعد الفتح الأول.<br>البيانات محفوظة على هذا الجهاز/المتصفح فقط. نسخة مخصصة لعميل/محل واحد على هذا الجهاز.</footer>
+<footer>برنامج إدارة السوبر ماركت — يعمل محليًا بدون سحابة وبدون إنترنت بعد الفتح الأول.<br>البيانات وتقييد النسخة لشخص واحد والكود السري محفوظة على هذا الجهاز فقط، من غير سيرفر تفعيل ومن غير قاعدة سحابية. نسخة مخصصة لعميل/محل واحد على هذا الجهاز.</footer>
 <div id="printArea"></div>
 
 <script>
@@ -225,11 +240,28 @@ function load(){
     if(d.ownerName===undefined)d.ownerName='';
     if(d.ownerPhone===undefined)d.ownerPhone='';
     if(d.activatedAt===undefined)d.activatedAt='';
+    if(d.pinHash===undefined)d.pinHash='';
+    if(d.pinSalt===undefined)d.pinSalt='';
     return d;
   }
-  return{products:[],customers:[],sales:[],purchases:[],shopName:'محلي',phone:'',address:'',nextSaleNumber:1,copyCode:COPY_CODE,ownerName:'',ownerPhone:'',activatedAt:''};
+  return{products:[],customers:[],sales:[],purchases:[],shopName:'محلي',phone:'',address:'',nextSaleNumber:1,copyCode:COPY_CODE,ownerName:'',ownerPhone:'',activatedAt:'',pinHash:'',pinSalt:''};
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function unlockKey(){return 'supermarketUnlocked_'+COPY_CODE;}
+function isUnlockedSession(){try{return sessionStorage.getItem(unlockKey())==='1';}catch(e){return false;}}
+function markUnlocked(v){try{if(v)sessionStorage.setItem(unlockKey(),'1');else sessionStorage.removeItem(unlockKey());}catch(e){}}
+function simpleHash(str){var h1=2166136261,h2=424242;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=Math.imul(h2+c,(h2<<5)+1)>>>0;}var out='';for(var j=0;j<25;j++){h1=Math.imul(h1^(h1>>>13),1274126177)>>>0;h2=Math.imul(h2^(h2>>>16),2246822507)>>>0;out+=('00000000'+((h1^h2)>>>0).toString(16)).slice(-8);}return 'f'+out;}
+async function pinHashFor(pin,salt){var raw=(salt||'')+':'+String(pin||'')+':'+COPY_CODE;try{if(window.crypto&&crypto.subtle&&crypto.subtle.digest){var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}}catch(e){}return simpleHash(raw);}
+function newPinSalt(){try{if(window.crypto&&crypto.getRandomValues){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}}catch(e){}return Date.now()+'-'+Math.floor(Math.random()*1000000000);}
+function updatePinUI(){var st=$('pinStatus'),cur=$('pinCurrent'),lab=$('pinCurrentLabel'),sub=$('pinSubmit'),lock=$('lockNowBtn'),rem=$('removePinBtn');if(!st)return;if(S.pinHash){st.textContent='فيه كود سري متعمل على الجهاز ده وهيتطلب عند فتح البرنامج.';cur.style.display='block';lab.style.display='block';sub.textContent='تغيير الكود السري';lock.style.display='block';rem.style.display='block';}else{st.textContent='لسه مفيش كود سري متعمل على الجهاز ده.';cur.style.display='none';lab.style.display='none';sub.textContent='عمل الكود السري وقفل البرنامج';lock.style.display='none';rem.style.display='none';}}
+async function setPin(ev){ev.preventDefault();var np=$('pinNew').value||'',cf=$('pinConfirm').value||'';if(np.length<4){msg('الكود السري لازم يكون 4 أرقام على الأقل',true);return false;}if(np!==cf){msg('الكود والتأكيد مش زي بعض، اكتبهم تاني',true);return false;}if(S.pinHash){var cur=$('pinCurrent').value||'';var h=await pinHashFor(cur,S.pinSalt||'');if(h!==S.pinHash){msg('الكود الحالي غلط، مقدرتش أغيّر الكود',true);return false;}}var salt=newPinSalt();S.pinSalt=salt;S.pinHash=await pinHashFor(np,salt);save();$('pinNew').value='';$('pinConfirm').value='';$('pinCurrent').value='';markUnlocked(true);updatePinUI();msg('اتعمل الكود السري على الجهاز ده بس وبيتحفظ محليًا على جهازك');return false;}
+async function removePin(){if(!S.pinHash)return;var cur=$('pinCurrent').value||'';var h=await pinHashFor(cur,S.pinSalt||'');if(h!==S.pinHash){msg('اكتب الكود الحالي الصح الأول عشان تلغيه',true);return;}S.pinHash='';S.pinSalt='';save();$('pinCurrent').value='';markUnlocked(true);hideLock();updatePinUI();msg('اتلغى الكود السري من على الجهاز ده');}
+function lockNow(){markUnlocked(false);showLock('');}
+function showLock(m){var l=$('lockScreen');if(l)l.classList.add('show');var u=$('unlockPin');if(u){u.value='';setTimeout(function(){try{u.focus();}catch(e){}},60);}var mm=$('unlockMsg');if(mm)mm.textContent=m||'';}
+function hideLock(){var l=$('lockScreen');if(l)l.classList.remove('show');}
+async function unlockWithPin(){var v=($('unlockPin')&&$('unlockPin').value)||'';var h=await pinHashFor(v,S.pinSalt||'');if(S.pinHash&&h===S.pinHash){markUnlocked(true);hideLock();msg('اتفتح البرنامج بالكود السري بتاعك');}else{var mm=$('unlockMsg');if(mm)mm.textContent='الكود غلط، جرّب تاني';}}
+function maybeShowLock(){updatePinUI();if(S.pinHash&&!isUnlockedSession())showLock('');else hideLock();}
+
 function uid(p){return p+'-'+Date.now()+'-'+Math.floor(Math.random()*100000);}
 function money(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م';}
 function dl(ts){return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(ts);}
@@ -248,6 +280,7 @@ function renderTabs(){
   $('shopMeta').textContent=[S.address,S.phone].filter(Boolean).join(' · ');
   $('sName').value=S.shopName;$('sPhone').value=S.phone;$('sAddress').value=S.address;
   updateCopyUI();
+  updatePinUI();
 }
 function goTab(k){
   TABS.forEach(function(t){$('tab-'+t[0]).style.display=t[0]===k?'block':'none';});
@@ -530,7 +563,7 @@ function importBackup(){
     var d=JSON.parse(txt);
     if(!d||!Array.isArray(d.products)||!Array.isArray(d.customers)||!Array.isArray(d.sales)||!Array.isArray(d.purchases))throw 0;
     if(S.activatedAt&&d.copyCode&&S.copyCode&&d.copyCode!==S.copyCode)throw 'copy';
-    S={products:d.products,customers:d.customers,sales:d.sales,purchases:d.purchases,shopName:(d.shopName||'محلي'),phone:d.phone||'',address:d.address||'',nextSaleNumber:(d.nextSaleNumber>=1?d.nextSaleNumber:d.sales.length+1),copyCode:(d.copyCode||COPY_CODE),ownerName:(d.ownerName||S.ownerName||''),ownerPhone:(d.ownerPhone||S.ownerPhone||''),activatedAt:(d.activatedAt||S.activatedAt||'')};
+    S={products:d.products,customers:d.customers,sales:d.sales,purchases:d.purchases,shopName:(d.shopName||'محلي'),phone:d.phone||'',address:d.address||'',nextSaleNumber:(d.nextSaleNumber>=1?d.nextSaleNumber:d.sales.length+1),copyCode:(d.copyCode||COPY_CODE),ownerName:(d.ownerName||S.ownerName||''),ownerPhone:(d.ownerPhone||S.ownerPhone||''),activatedAt:(d.activatedAt||S.activatedAt||''),pinHash:(S.pinHash||''),pinSalt:(S.pinSalt||'')};
     if(S.activatedAt&&S.copyCode!==COPY_CODE)S.copyCode=COPY_CODE;
     cart={};shownSaleId='';editProductId='';editCustomerId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';
     save();msg('تم استيراد النسخة الاحتياطية بنجاح');renderAll();
@@ -538,8 +571,8 @@ function importBackup(){
 }
 function clearAllData(){
   if(!confirmClear){confirmClear=true;$('clearBtn').textContent='متأكد؟ امسح كل البيانات نهائيًا';msg('دوس تاني على مسح كل البيانات لو متأكد، دي مش هتترجع');return;}
-  var keep={shopName:S.shopName,phone:S.phone,address:S.address,copyCode:(S.copyCode||COPY_CODE),ownerName:(S.ownerName||''),ownerPhone:(S.ownerPhone||''),activatedAt:(S.activatedAt||'')};
-  S={products:[],customers:[],sales:[],purchases:[],shopName:keep.shopName,phone:keep.phone,address:keep.address,nextSaleNumber:1,copyCode:keep.copyCode,ownerName:keep.ownerName,ownerPhone:keep.ownerPhone,activatedAt:keep.activatedAt};
+  var keep={shopName:S.shopName,phone:S.phone,address:S.address,copyCode:(S.copyCode||COPY_CODE),ownerName:(S.ownerName||''),ownerPhone:(S.ownerPhone||''),activatedAt:(S.activatedAt||''),pinHash:(S.pinHash||''),pinSalt:(S.pinSalt||'')};
+  S={products:[],customers:[],sales:[],purchases:[],shopName:keep.shopName,phone:keep.phone,address:keep.address,nextSaleNumber:1,copyCode:keep.copyCode,ownerName:keep.ownerName,ownerPhone:keep.ownerPhone,activatedAt:keep.activatedAt,pinHash:keep.pinHash,pinSalt:keep.pinSalt};
   cart={};shownSaleId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';$('backupText').value='';
   save();clearProductForm();clearCustomerForm();msg('تم مسح كل بيانات البرنامج، ابدأ من جديد');renderAll();
 }
@@ -549,7 +582,7 @@ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();def
 function installApp(){if(deferredInstallPrompt){deferredInstallPrompt.prompt();if(deferredInstallPrompt.userChoice)deferredInstallPrompt.userChoice.then(function(){});deferredInstallPrompt=null;var b=$('installBtn');if(b)b.style.display='none';}else{msg('لو زر التثبيت مش ظاهر: افتح قائمة المتصفح واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».');}}
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 
-renderAll();goTab('home');
+renderAll();goTab('home');maybeShowLock();
 </script>
 </body>
 </html>
