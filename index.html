@@ -113,7 +113,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <div class="card">
 <h2>شراء جديد للمخزن</h2>
 <form class="grid2" style="margin-top:12px" onsubmit="return savePurchase(event)">
-<label class="field full"><span>الصنف</span><select id="purProduct"></select></label>
+<label class="field full"><span>الصنف — اختر الموجود أو اكتب اسم صنف جديد</span><input id="purProductName" list="purProductList" placeholder="اكتب اسم الصنف هنا عشان تضيفه" autocomplete="off"><datalist id="purProductList"></datalist></label>
+<label class="field"><span>الباركود / الكود (لصنف جديد)</span><input id="purCode" placeholder="اختياري — امسح الباركود هنا"></label>
+<label class="field"><span>سعر البيع (لصنف جديد)</span><input id="purSell" type="number" min="0" step="0.01" placeholder="لو الصنف موجود سيبه فاضي"></label>
 <label class="field"><span>المورد</span><input id="purSupplier" placeholder="اسم المورد"></label>
 <label class="field"><span>الكمية</span><input id="purQty" type="number" min="0" step="any" placeholder="0"></label>
 <label class="field full"><span>سعر الشراء للقطعة (ج.م)</span><input id="purBuy" type="number" min="0" step="0.01" placeholder="اتركه فارغ لنفس سعر الشراء الحالي"></label>
@@ -458,23 +460,30 @@ function renderSalesList(){
 }
 
 function renderPurchaseForm(){
-  var sel=$('purProduct');var cur=sel.value;
-  sel.innerHTML=S.products.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'</option>';}).join('');
-  if(prod(cur))sel.value=cur;
+  var list=$('purProductList');if(!list)return;
+  list.innerHTML=S.products.map(function(p){return '<option value="'+esc(p.name)+'"></option>';}).join('');
 }
 function savePurchase(ev){
   ev.preventDefault();
-  var p=prod($('purProduct').value)||S.products[0];
+  var nameEl=$('purProductName');var name=nameEl?nameEl.value.trim():'';
   var qty=parseFloat($('purQty').value)||0;
-  if(!p){msg('أضف أصناف للمخزن أولاً',true);return false;}
+  if(!name){msg('اكتب اسم الصنف هنا أو اختره من القائمة',true);if(nameEl)nameEl.focus();return false;}
   if(qty<=0){msg('اكتب كمية شراء صحيحة',true);return false;}
   var buy=parseFloat($('purBuy').value)||0;
+  var code=$('purCode')?$('purCode').value.trim():'';
+  var sell=parseFloat($('purSell')?$('purSell').value:0)||0;
+  var p=S.products.find(function(x){return (x.name||'').trim().toLowerCase()===name.toLowerCase();})||(code?S.products.find(function(x){return (x.code||'')===code;}):null);
+  var isNew=!p;
+  if(isNew&&sell<=0&&buy<=0){msg('اكتب سعر البيع أو سعر الشراء للصنف الجديد',true);return false;}
+  if(isNew){p={id:uid('p'),name:name,code:code||String(Date.now()),category:getCats()[0]||'عام',unit:'قطعة',buyPrice:buy,sellPrice:sell>0?sell:buy,stock:0,minStock:5,supplier:''};S.products.push(p);}
   var price=buy>0?buy:p.buyPrice;
   p.stock+=qty;p.buyPrice=price;
   var supName=$('purSupplier').value.trim()||p.supplier||'بدون مورد';
+  if(isNew)p.supplier=supName;
   var sup=ensureSupplier(supName);if(sup)sup.balance+=qty*price;
   S.purchases.push({id:uid('pur'),createdAt:Date.now(),supplier:supName,productId:p.id,productName:p.name,qty:qty,buyPrice:price,total:qty*price});
   $('purQty').value='';$('purBuy').value='';$('purSupplier').value='';
+  if($('purCode'))$('purCode').value='';if($('purSell'))$('purSell').value='';if(nameEl)nameEl.value='';
   save();msg('تمت إضافة '+qty+' من '+p.name+' للمخزن');renderAll();return false;
 }
 function renderPurchases(){
