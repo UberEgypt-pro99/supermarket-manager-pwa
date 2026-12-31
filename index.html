@@ -182,6 +182,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 </form>
 </div>
 <div class="card">
+<h2>نسخة عميل واحد فقط</h2>
+<p class="muted" style="margin-top:6px">النسخة دي لشخص/محل واحد على هذا الجهاز بس. كل عميل له رابط نسخته وكودها، وبياناته محفوظة على جهازه هو بس من غير سحابة ومن غير مشاركة مع حد تاني. لو هتبعت لعميل تاني، ابعت له نفس الرابط وفي آخره <span dir="ltr">?client=CODE</span> بكود خاص به، وفعّل النسخة عنده مرة واحدة من هنا.</p>
+<p style="margin-top:10px"><strong>كود النسخة:</strong> <span id="copyCodeText" dir="ltr">main</span><br><span id="copyStatus" class="muted">لسه مش مفعّلة على الجهاز ده.</span></p>
+<form style="margin-top:12px" onsubmit="return activateCopy(event)">
+<label class="field"><span>اسم صاحب المحل (العميل)</span><input id="oName" placeholder="مثال: أحمد محمد"></label>
+<label class="field" style="margin-top:10px"><span>موبايل صاحب المحل</span><input id="oPhone" type="tel"></label>
+<button class="primary" id="activateBtn" style="margin-top:12px" type="submit">تفعيل النسخة على الجهاز ده</button>
+</form>
+</div>
+<div class="card">
 <h2>النسخة الاحتياطية والبيانات</h2>
 <label class="field" style="margin-top:10px"><span>نسخة احتياطية JSON</span><textarea id="backupText" placeholder="دوس تصدير الأول، أو الصق نسخة احتياطية هنا لاستيرادها"></textarea></label>
 <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
@@ -192,19 +202,33 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 </div>
 <div class="card">
 <h2>طريقة الاستخدام</h2>
-<p class="muted">1) من «الإعدادات» اكتب اسم المحل ورقمه وعنوانه. 2) من «المخزن» أضف الأصناف بالباركود والتصنيف والوحدة وسعر الشراء والبيع والكمية. 3) من «المشتريات» زوّد المخزون لما تشتري من مورد. 4) من «المبيعات» اختر الأصناف وابحث بالباركود واحفظ الفاتورة نقدي أو آجل. 5) من «العملاء» تابع المديونيات وسجّل الدفع كلي أو جزئي. 6) من «التقارير» تابع المبيعات والأرباح والأصناف المنخفضة. البيانات محفوظة على هذا الجهاز في المتصفح فقط بدون سحابة، واعمل نسخة احتياطية من «الإعدادات» بانتظام. ولتثبيت البرنامج كتطبيق على الموبايل: افتح الرابط في Chrome واختر «تثبيت التطبيق»، وفي آيفون من قائمة Safari اختر «إضافة إلى الشاشة الرئيسية».</p>
+<p class="muted">0) فعّل «نسخة عميل واحد» باسم صاحب المحل مرة واحدة على الجهاز. 1) من «الإعدادات» اكتب اسم المحل ورقمه وعنوانه. 2) من «المخزن» أضف الأصناف بالباركود والتصنيف والوحدة وسعر الشراء والبيع والكمية. 3) من «المشتريات» زوّد المخزون لما تشتري من مورد. 4) من «المبيعات» اختر الأصناف وابحث بالباركود واحفظ الفاتورة نقدي أو آجل. 5) من «العملاء» تابع المديونيات وسجّل الدفع كلي أو جزئي. 6) من «التقارير» تابع المبيعات والأرباح والأصناف المنخفضة. البيانات محفوظة على هذا الجهاز في المتصفح فقط بدون سحابة، واعمل نسخة احتياطية من «الإعدادات» بانتظام. ولتثبيت البرنامج كتطبيق على الموبايل: افتح الرابط في Chrome واختر «تثبيت التطبيق»، وفي آيفون من قائمة Safari اختر «إضافة إلى الشاشة الرئيسية».</p>
 </div>
 </section>
 </main>
-<footer>برنامج إدارة السوبر ماركت — يعمل محليًا بدون سحابة وبدون إنترنت بعد الفتح الأول.<br>البيانات محفوظة على هذا الجهاز/المتصفح فقط.</footer>
+<footer>برنامج إدارة السوبر ماركت — يعمل محليًا بدون سحابة وبدون إنترنت بعد الفتح الأول.<br>البيانات محفوظة على هذا الجهاز/المتصفح فقط. نسخة مخصصة لعميل/محل واحد على هذا الجهاز.</footer>
 <div id="printArea"></div>
 
 <script>
-var KEY='supermarketManagerV1';
+var COPY_CODE=(function(){try{var q=new URLSearchParams(location.search);var c=(q.get('client')||q.get('copy')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,32);if(c){localStorage.setItem('supermarketActiveCopy',c);return c;}var old=(localStorage.getItem('supermarketActiveCopy')||'main').replace(/[^A-Za-z0-9_-]/g,'').slice(0,32);return old||'main';}catch(e){return 'main';}})();
+var KEY='supermarketManagerV1_'+COPY_CODE;
+var KEY_OLD='supermarketManagerV1';
 var CATS=['مواد غذائية','مشروبات','ألبان وأجبان','لحوم ومجمدات','مخبوزات وحلويات','منظفات','عناية شخصية','أدوات منزلية'];
 var TABS=[['home','الرئيسية'],['sales','المبيعات'],['purchases','المشتريات'],['stock','المخزن'],['customers','العملاء'],['reports','التقارير'],['settings','الإعدادات']];
 var S=load(), cart={}, payment='نقدي', saleCat='', shownSaleId='', editProductId='', editCustomerId='', confirmClear=false;
-function load(){try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.products)return d;}catch(e){}return{products:[],customers:[],sales:[],purchases:[],shopName:'محلي',phone:'',address:'',nextSaleNumber:1};}
+function load(){
+  var d=null;
+  try{d=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  if(!d||!d.products){try{var od=JSON.parse(localStorage.getItem(KEY_OLD));if(od&&od.products){d=od;localStorage.setItem(KEY,JSON.stringify(d));}}catch(e){}}
+  if(d&&d.products){
+    if(!d.copyCode)d.copyCode=COPY_CODE;
+    if(d.ownerName===undefined)d.ownerName='';
+    if(d.ownerPhone===undefined)d.ownerPhone='';
+    if(d.activatedAt===undefined)d.activatedAt='';
+    return d;
+  }
+  return{products:[],customers:[],sales:[],purchases:[],shopName:'محلي',phone:'',address:'',nextSaleNumber:1,copyCode:COPY_CODE,ownerName:'',ownerPhone:'',activatedAt:''};
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(S));}
 function uid(p){return p+'-'+Date.now()+'-'+Math.floor(Math.random()*100000);}
 function money(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م';}
@@ -223,6 +247,7 @@ function renderTabs(){
   document.title=(S.shopName||'محلي')+' — إدارة السوبر ماركت';
   $('shopMeta').textContent=[S.address,S.phone].filter(Boolean).join(' · ');
   $('sName').value=S.shopName;$('sPhone').value=S.phone;$('sAddress').value=S.address;
+  updateCopyUI();
 }
 function goTab(k){
   TABS.forEach(function(t){$('tab-'+t[0]).style.display=t[0]===k?'block':'none';});
@@ -463,13 +488,34 @@ function renderReports(){
    low.map(function(p){return '<div class="row"><span class="strong">'+esc(p.name)+'</span><span class="badge">باقي '+p.stock+'</span></div>';}).join('');
 }
 
+function updateCopyUI(){
+  var ct=$('copyCodeText'),cs=$('copyStatus'),n=$('oName'),ph=$('oPhone'),b=$('activateBtn');
+  if(!ct||!cs||!n||!ph||!b)return;
+  ct.textContent=(S.copyCode||COPY_CODE);
+  n.value=S.ownerName||'';ph.value=S.ownerPhone||'';
+  if(S.activatedAt){
+    cs.textContent='مفعّلة لشخص واحد على الجهاز ده: '+(S.ownerName||'')+' — من '+dl(new Date(S.activatedAt).getTime());
+    n.disabled=true;ph.disabled=true;b.disabled=true;b.textContent='مفعّلة على هذا الجهاز';
+  }else{
+    cs.textContent='لسه مش مفعّلة على الجهاز ده. اكتب اسم صاحب المحل وفعّلها مرة واحدة.';
+    n.disabled=false;ph.disabled=false;b.disabled=false;b.textContent='تفعيل النسخة على الجهاز ده';
+  }
+}
+function activateCopy(ev){
+  ev.preventDefault();
+  if(S.activatedAt){msg('النسخة دي مفعّلة خلاص لشخص واحد على الجهاز ده',true);return false;}
+  var n=$('oName').value.trim();
+  if(!n){msg('اكتب اسم صاحب المحل الأول وبعدين فعّل النسخة',true);return false;}
+  S.ownerName=n;S.ownerPhone=$('oPhone').value.trim();S.copyCode=COPY_CODE;S.activatedAt=new Date().toISOString();
+  save();msg('اتفعّلت النسخة دي لشخص واحد على الجهاز ده');renderAll();return false;
+}
 function saveSettings(ev){
   ev.preventDefault();
   S.shopName=$('sName').value.trim()||'محلي';S.phone=$('sPhone').value.trim();S.address=$('sAddress').value.trim();
   save();msg('تم حفظ بيانات المحل');renderAll();return false;
 }
 function exportBackup(){
-  var data={app:'إدارة السوبر ماركت',version:1,exportedAt:new Date().toISOString(),products:S.products,customers:S.customers,sales:S.sales,purchases:S.purchases,shopName:S.shopName,phone:S.phone,address:S.address,nextSaleNumber:S.nextSaleNumber};
+  var data={app:'إدارة السوبر ماركت',version:1,exportedAt:new Date().toISOString(),products:S.products,customers:S.customers,sales:S.sales,purchases:S.purchases,shopName:S.shopName,phone:S.phone,address:S.address,nextSaleNumber:S.nextSaleNumber,copyCode:(S.copyCode||COPY_CODE),ownerName:(S.ownerName||''),ownerPhone:(S.ownerPhone||''),activatedAt:(S.activatedAt||'')};
   var txt=JSON.stringify(data,null,2);
   $('backupText').value=txt;
   var blob=new Blob([txt],{type:'application/json'});
@@ -483,15 +529,17 @@ function importBackup(){
   try{
     var d=JSON.parse(txt);
     if(!d||!Array.isArray(d.products)||!Array.isArray(d.customers)||!Array.isArray(d.sales)||!Array.isArray(d.purchases))throw 0;
-    S={products:d.products,customers:d.customers,sales:d.sales,purchases:d.purchases,shopName:(d.shopName||'محلي'),phone:d.phone||'',address:d.address||'',nextSaleNumber:(d.nextSaleNumber>=1?d.nextSaleNumber:d.sales.length+1)};
+    if(S.activatedAt&&d.copyCode&&S.copyCode&&d.copyCode!==S.copyCode)throw 'copy';
+    S={products:d.products,customers:d.customers,sales:d.sales,purchases:d.purchases,shopName:(d.shopName||'محلي'),phone:d.phone||'',address:d.address||'',nextSaleNumber:(d.nextSaleNumber>=1?d.nextSaleNumber:d.sales.length+1),copyCode:(d.copyCode||COPY_CODE),ownerName:(d.ownerName||S.ownerName||''),ownerPhone:(d.ownerPhone||S.ownerPhone||''),activatedAt:(d.activatedAt||S.activatedAt||'')};
+    if(S.activatedAt&&S.copyCode!==COPY_CODE)S.copyCode=COPY_CODE;
     cart={};shownSaleId='';editProductId='';editCustomerId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';
     save();msg('تم استيراد النسخة الاحتياطية بنجاح');renderAll();
-  }catch(e){msg('النسخة الاحتياطية مش صحيحة أو ناقصة',true);}
+  }catch(e){msg(e==='copy'?'النسخة الاحتياطية دي لنسخة عميل تانية ومش هتتستورد في النسخة دي':'النسخة الاحتياطية مش صحيحة أو ناقصة',true);}
 }
 function clearAllData(){
   if(!confirmClear){confirmClear=true;$('clearBtn').textContent='متأكد؟ امسح كل البيانات نهائيًا';msg('دوس تاني على مسح كل البيانات لو متأكد، دي مش هتترجع');return;}
-  var keep={shopName:S.shopName,phone:S.phone,address:S.address};
-  S={products:[],customers:[],sales:[],purchases:[],shopName:keep.shopName,phone:keep.phone,address:keep.address,nextSaleNumber:1};
+  var keep={shopName:S.shopName,phone:S.phone,address:S.address,copyCode:(S.copyCode||COPY_CODE),ownerName:(S.ownerName||''),ownerPhone:(S.ownerPhone||''),activatedAt:(S.activatedAt||'')};
+  S={products:[],customers:[],sales:[],purchases:[],shopName:keep.shopName,phone:keep.phone,address:keep.address,nextSaleNumber:1,copyCode:keep.copyCode,ownerName:keep.ownerName,ownerPhone:keep.ownerPhone,activatedAt:keep.activatedAt};
   cart={};shownSaleId='';confirmClear=false;$('clearBtn').textContent='مسح كل البيانات';$('backupText').value='';
   save();clearProductForm();clearCustomerForm();msg('تم مسح كل بيانات البرنامج، ابدأ من جديد');renderAll();
 }
