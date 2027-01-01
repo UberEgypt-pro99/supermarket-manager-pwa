@@ -112,7 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <div id="receiptBox"></div>
 <div class="card">
 <h2>بيع سريع</h2>
-<label class="field"><span>ابحث بالاسم أو الباركود</span><input id="saleSearch" oninput="renderSaleGrid()" placeholder="اكتب اسم الصنف أو امسح الباركود..."></label>
+<label class="field"><span>ابحث بالاسم أو الباركود</span><input id="saleSearch" oninput="renderSaleGrid()" onkeydown="onSaleSearchKey(event)" placeholder="اكتب اسم الصنف أو امسح الباركود..."></label>
 <div class="chips" id="saleCats"></div>
 <div class="pgrid" id="saleGrid"></div>
 </div>
@@ -144,7 +144,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <h2>شراء جديد للمخزن</h2>
 <form class="grid2" style="margin-top:12px" onsubmit="return savePurchase(event)">
 <label class="field full"><span>الصنف — اختر الموجود أو اكتب اسم صنف جديد</span><input id="purProductName" list="purProductList" placeholder="اكتب اسم الصنف هنا عشان تضيفه" autocomplete="off"><datalist id="purProductList"></datalist></label>
-<label class="field"><span>الباركود / الكود (لصنف جديد)</span><input id="purCode" placeholder="اختياري — امسح الباركود هنا"></label>
+<label class="field"><span>الباركود / الكود — الأولوية في مطابقة الصنف الموجود، وبعده الاسم</span><input id="purCode" placeholder="اختياري — امسح الباركود هنا"></label>
 <label class="field"><span>سعر البيع (لصنف جديد)</span><input id="purSell" type="number" min="0" step="0.01" placeholder="لو الصنف موجود سيبه فاضي"></label>
 <label class="field"><span>المورد</span><input id="purSupplier" placeholder="اسم المورد"></label>
 <label class="field"><span>طريقة دفع الشراء</span><select id="purPayMethod"><option value="آجل">آجل — على حساب المورد</option><option value="نقدي">نقدي — صرف من الخزنة</option></select></label>
@@ -609,8 +609,44 @@ function applyPrintSize(){var pa=$('printArea');if(!pa)return;var m={'58':'print
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function $(id){return document.getElementById(id);}
 function msg(t,ok){
-  if(saveFailed&&t&&!ok){t='تنبيه مهم: تعذّر حفظ البيانات على الجهاز (المساحة ممكن تكون ممتلئة). اللي شايفه على الشاشة ممكن يكون مش محفوظ على الجهاز. نزّل نسخة احتياطية JSON من الإعدادات فورًا وبعدين جرّب تاني. آخر عملية: '+t;ok=true;}
+  if(saveFailed&&t&&!ok){t='تنبيه مهم: تعذّر حفظ البيانات على الجهاز (المساحة ممكن تكون ممتلئة). اللي شايفه على الشاشة ممكن يكون مش محفوظ على الجهاز. نزّل نسخة احتياطية JSON من الإعدادات فورًا وبعدين جرّب تاني. لم يتم تأكيد الحفظ على الجهاز.';ok=true;}
   $('msg').innerHTML=t?'<div class="'+(ok?'err':'notice')+'">'+esc(t)+'</div>':'';window.scrollTo(0,0);
+}
+function normCode(v){return String(v==null?'':v).trim().replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-1632);}).replace(/[۰-۹]/g,function(c){return String(c.charCodeAt(0)-1776);});}
+function normName(v){return String(v==null?'':v).trim().replace(/\s+/g,' ').toLowerCase();}
+function focusSaleSearch(){var el=$('saleSearch');if(!el)return;try{el.focus({preventScroll:true});}catch(e){try{el.focus();}catch(_){}}}
+function productByCode(code){var c=normCode(code);if(!c)return null;return S.products.find(function(x){return normCode(x.code)===c;})||null;}
+function handleBarcodeScan(code){
+  var c=normCode(code);if(!c)return false;
+  var p=productByCode(c);
+  if(!p){msg('مفيش صنف بالباركود '+c+' في المخزن',true);return false;}
+  var ok=addToCart(p.id);
+  if(ok){var inp=$('saleSearch');if(inp)inp.value='';renderSaleGrid();focusSaleSearch();}
+  return !!ok;
+}
+function onSaleSearchKey(ev){
+  if(!ev||ev.key!=='Enter')return;
+  var inp=$('saleSearch');var v=inp?inp.value:'';
+  if(!normCode(v))return;
+  if(ev.preventDefault)ev.preventDefault();
+  handleBarcodeScan(v);
+}
+var scanBuffer='',scanStartTs=0,scanLastTs=0;
+function onGlobalScanKey(ev){
+  if(!ev||!ev.key)return;
+  var tg=ev.target;var tag=tg&&tg.tagName?String(tg.tagName).toUpperCase():'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(tg&&tg.isContentEditable))return;
+  var now=Date.now();
+  if(ev.key==='Enter'){
+    var code=scanBuffer.trim();var fast=code.length>=3&&(now-scanStartTs)<=1000;
+    scanBuffer='';scanStartTs=0;scanLastTs=0;
+    if(fast&&handleBarcodeScan(code)&&ev.preventDefault)ev.preventDefault();
+    return;
+  }
+  if(ev.key.length===1){
+    if(!scanBuffer||(scanLastTs&&now-scanLastTs>150)){scanBuffer='';scanStartTs=now;}
+    scanBuffer+=ev.key;scanLastTs=now;
+  }else{scanBuffer='';scanStartTs=0;scanLastTs=0;}
 }
 function prod(id){return S.products.find(function(p){return p.id===id;});}
 function cust(id){return S.customers.find(function(c){return c.id===id;});}
@@ -919,11 +955,11 @@ function renderSaleGrid(){
   }).join(''):'<div class="empty">مفيش أصناف مطابقة للبحث.</div>';
 }
 function addToCart(id){
-  var p=prod(id);if(!p)return;
-  if(p.stock<=0){msg('الصنف '+p.name+' نفد من المخزن',true);return;}
+  var p=prod(id);if(!p)return false;
+  if(p.stock<=0){msg('الصنف '+p.name+' نفد من المخزن',true);return false;}
   var n=(cart[id]||0)+1;
-  if(n>p.stock){msg('الكمية المتاحة من '+p.name+' هي '+p.stock+' فقط',true);return;}
-  cart[id]=n;msg('');renderCart();
+  if(n>p.stock){msg('الكمية المتاحة من '+p.name+' هي '+p.stock+' فقط',true);return false;}
+  cart[id]=n;msg('');renderCart();focusSaleSearch();return true;
 }
 function chQty(id,d){
   var p=prod(id);var n=(cart[id]||0)+d;
@@ -962,7 +998,9 @@ function saveSale(){
     S.sales.push(sale);S.nextSaleNumber++;
     if(payment==='نقدي'&&total>0)addTreasury('قبض',total,'نقدي','','',sale.customerName,'بيع نقدي',{saleId:sale.id});
     cart={};$('discount').value='';$('saleCustomer').value='';payment='نقدي';shownSaleId=sale.id;
-    save();msg('تم حفظ الفاتورة '+sale.number+' بقيمة '+money(sale.total));renderAll();
+    var saleSearchEl=$('saleSearch');if(saleSearchEl)saleSearchEl.value='';
+    if(save())msg('تم حفظ الفاتورة '+sale.number+' بقيمة '+money(sale.total));
+    renderAll();focusSaleSearch();
   }finally{saleSubmitting=false;setBtnDisabled('saveSaleBtn',false);}
 }
 function renderSalesList(){
@@ -985,7 +1023,7 @@ function savePurchase(ev){
   var buy=r2(Math.max(0,parseFloat($('purBuy').value)||0));
   var code=$('purCode')?$('purCode').value.trim():'';
   var sell=r2(Math.max(0,parseFloat($('purSell')?$('purSell').value:0)||0));
-  var p=S.products.find(function(x){return (x.name||'').trim().toLowerCase()===name.toLowerCase();})||(code?S.products.find(function(x){return (x.code||'')===code;}):null);
+  var p=(code?S.products.find(function(x){return normCode(x.code)===normCode(code);}):null)||S.products.find(function(x){return (x.name||'').trim().toLowerCase()===name.toLowerCase();});
   var isNew=!p;
   if(isNew&&sell<=0&&buy<=0){msg('اكتب سعر البيع أو سعر الشراء للصنف الجديد',true);return false;}
   var payMethodEl=$('purPayMethod');var payMethod=(payMethodEl&&payMethodEl.value==='نقدي')?'نقدي':'آجل';
@@ -1007,7 +1045,8 @@ function savePurchase(ev){
     $('purQty').value='';$('purBuy').value='';$('purSupplier').value='';
     if(payMethodEl)payMethodEl.value='آجل';
     if($('purCode'))$('purCode').value='';if($('purSell'))$('purSell').value='';if(nameEl)nameEl.value='';
-    save();msg('تمت إضافة '+qty+' من '+p.name+' للمخزن');renderAll();
+    if(save())msg('تمت إضافة '+qty+' من '+p.name+' للمخزن');
+    renderAll();
   }finally{purchaseSubmitting=false;setBtnDisabled('purSubmitBtn',false);}
   return false;
 }
@@ -1039,10 +1078,19 @@ function saveProduct(ev){
   var name=$('pName').value.trim();var sell=r2(Math.max(0,parseFloat($('pSell').value)||0));
   if(!name){msg('اكتب اسم الصنف',true);return false;}
   if(sell<=0){msg('اكتب سعر بيع صحيح للصنف',true);return false;}
-  var data={name:name,code:$('pCode').value.trim()||String(Date.now()),category:$('pCategory').value.trim()||'عام',unit:$('pUnit').value,buyPrice:r2(Math.max(0,parseFloat($('pBuy').value)||0)),sellPrice:sell,stock:q3(Math.max(0,parseFloat($('pStock').value)||0)),minStock:Math.max(0,parseFloat($('pMin').value)||0),supplier:$('pSupplier').value.trim()};
-  if(editProductId){var p=prod(editProductId);Object.keys(data).forEach(function(k){p[k]=data[k];});msg('تم تعديل '+name);}
-  else{data.id=uid('p');S.products.push(data);msg('تمت إضافة '+name+' للمخزن');}
-  save();clearProductForm();renderAll();return false;
+  var typedCode=$('pCode').value.trim();
+  if(typedCode){
+    var dupCode=S.products.find(function(x){return x.id!==editProductId&&normCode(x.code)===normCode(typedCode);});
+    if(dupCode){msg('الباركود/الكود «'+typedCode+'» مستخدم خلاص لصنف «'+dupCode.name+'» — غيّر الكود هنا قبل الحفظ، كل صنف لازم يكون له باركود مختلف',true);return false;}
+  }
+  var dupName=S.products.find(function(x){return x.id!==editProductId&&normName(x.name)===normName(name);});
+  if(dupName&&!confirmAction('فيه صنف تاني بنفس الاسم «'+dupName.name+'» موجود خلاص في المخزن. تكمل الحفظ بالاسم المكرر ده؟ (لو تمام دوس موافق — الباركود المختلف هو اللي هيفرّق بينهم وقت الشراء والبيع)')){msg('اتلغى الحفظ عشان الاسم مكرر — غيّر الاسم، أو دوس موافق عند التحذير لو عايز تكمل بالاسم المكرر',true);return false;}
+  var data={name:name,code:typedCode||String(Date.now()),category:$('pCategory').value.trim()||'عام',unit:$('pUnit').value,buyPrice:r2(Math.max(0,parseFloat($('pBuy').value)||0)),sellPrice:sell,stock:q3(Math.max(0,parseFloat($('pStock').value)||0)),minStock:Math.max(0,parseFloat($('pMin').value)||0),supplier:$('pSupplier').value.trim()};
+  var savedMsg='';
+  if(editProductId){var p=prod(editProductId);if(!p){msg('الصنف ده مش موجود',true);return false;}Object.keys(data).forEach(function(k){p[k]=data[k];});savedMsg='تم تعديل '+name;}
+  else{data.id=uid('p');S.products.push(data);savedMsg='تمت إضافة '+name+' للمخزن';}
+  if(save())msg(savedMsg);
+  clearProductForm();renderAll();return false;
 }
 function adjStock(id,d){var p=prod(id);if(p){p.stock=q3(Math.max(0,numOr(p.stock)+d));save();renderAll();}}
 function confirmAction(text){try{if(typeof confirm==='function')return confirm(text);}catch(e){}return true;}
@@ -1438,6 +1486,7 @@ function showStartupError(e){
   }
   try{var m=$('msg');if(m)m.innerHTML='<div class="err">حصلت مشكلة أثناء فتح البرنامج، وبياناتك المحفوظة على الجهاز متمسحتش. اقفل البرنامج وافتحه تاني. لو المشكلة فضلت، متعملش مسح بيانات — اعمل نسخة احتياطية من الإعدادات أو كلّم الدعم. تفاصيل المشكلة: '+esc((e&&e.message)||e)+'</div>';}catch(_){}
 }
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',onGlobalScanKey);
 try{renderAll();goTab('home');maybeShowLock();if(loadWarning)msg(loadWarning,true);}catch(e){showStartupError(e);}
 </script>
 </body>
