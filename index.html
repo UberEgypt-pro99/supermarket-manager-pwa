@@ -93,6 +93,10 @@ img{max-width:100%}
 #printArea.print58 .grand{font-size:14px}
 #printArea.print58 .grand span{white-space:nowrap}
 #printArea.print80 .receipt{font-size:12px}
+#printArea .receipt{direction:rtl;text-align:right}
+#printArea .rt td{overflow-wrap:break-word;word-break:break-word}
+#printArea .num{direction:ltr;unicode-bidi:isolate}
+#licenseScreen textarea{white-space:pre-wrap;word-break:break-all}
 .savedFlash{background:#e8f7f0!important;border-radius:12px;padding-left:8px;padding-right:8px}
 #printArea{display:none}
 .lockScreen{position:fixed;inset:0;background:#0b5ed7;color:#fff;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}.lockCard button{min-height:48px}.lockScreen.show{display:flex}.lockCard{background:#fff;color:#111;border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}.lockCard input{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:10px;font-size:18px;text-align:center;box-sizing:border-box}
@@ -100,6 +104,7 @@ img{max-width:100%}
 </head>
 <body>
 <div id="lockScreen" class="lockScreen"><div class="lockCard"><h2>البرنامج مقفول</h2><p class="muted">اكتب الكود السري بتاعك اللي عملته على الجهاز ده بس عشان تفتح البرنامج.</p><input id="unlockPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الكود السري" onkeydown="if(event.key==='Enter')unlockWithPin()"><button class="primary" type="button" onclick="unlockWithPin()" style="width:100%">فتح البرنامج</button><p id="unlockMsg" class="muted" style="margin-top:10px"></p></div></div>
+<div id="licenseScreen" class="lockScreen" style="display:none"><div class="lockCard"><h2>ترخيص الجهاز</h2><p class="muted" id="licenseGateMsg">الترخيص على الجهاز ده مش مفعّل أو انتهت التجربة. بيانات المحل محفوظة زي ما هي ومش هتتمسح — فعّل الترخيص عشان تكمل البيع والشراء، أو صدّر نسخة احتياطية من بياناتك الأول.</p><label class="field" style="text-align:right"><span>مفتاح الترخيص</span><textarea id="licenseKeyInputGate" rows="4" placeholder="الصق مفتاح الترخيص هنا"></textarea></label><button class="primary" type="button" onclick="activateLicenseFromGate()" style="width:100%;margin-top:10px">تفعيل الترخيص على الجهاز ده</button><button class="ghost" type="button" onclick="exportBackup()" style="width:100%;margin-top:8px">تصدير نسخة احتياطية من بياناتي</button><p id="licenseGateErr" class="muted" style="margin-top:10px"></p></div></div>
 <header><h1 id="shopTitle">محلي</h1><p id="shopMeta"></p><p>كاشير الدكان — بيع.. اشتري.. واحسب ربحك صح</p><button id="installBtn" type="button" onclick="installApp()" style="display:none;margin-top:10px;background:#fff;color:#0b5563;border:0;border-radius:999px;padding:9px 16px;font-weight:bold;cursor:pointer;font-family:inherit">📲 ثبّت البرنامج كتطبيق</button></header>
 <nav id="tabs"></nav>
 <main>
@@ -296,6 +301,10 @@ img{max-width:100%}
 <label class="field" style="margin-top:10px"><span>العنوان</span><textarea id="sAddress"></textarea></label>
 <label class="field" style="margin-top:10px"><span>مقاس الطابعة على الفواتير</span><select id="sPrinter"><option value="58">حرارية 58 مم</option><option value="80" selected>حرارية 80 مم</option><option value="a4">ورقة A4 عادية</option></select></label>
 <p class="muted" style="margin-top:6px">درج النقود: المتصفح لوحده ما يقدرش يفتح الدرج — ده محتاج مساعد محلي صغير على جهاز الكاشير يوصل بالطابعة عند الطباعة. لسه ما اتفعّلش: الطباعة والبيع شغالين زي ما هما، وهنفعّله بس بعد اختباره على طابعة ودرج حقيقيين.</p>
+<label class="field" style="margin-top:10px"><span>عنوان المساعد المحلي لدرج النقود (على جهاز الكاشير نفسه)</span><input id="sHelperUrl" dir="ltr" placeholder="http://127.0.0.1:8642"></label>
+<label class="field" style="margin-top:10px"><span>رمز المساعد المحلي (بيتحفظ على الجهاز ده بس)</span><input id="sHelperToken" type="password" dir="ltr" placeholder="اتركه فاضي لو المساعد مش مفعّل"></label>
+<button class="ghost" type="button" style="margin-top:8px;width:100%" onclick="testCashDrawerUI()">تجربة فتح درج النقود (بالمساعد المحلي بس)</button>
+<p class="muted" style="margin-top:6px">البرنامج مش هيقول «اتفتح» إلا لو المساعد المحلي على جهاز الكاشير أكّد الفتح فعليًا على الطابعة/الدرج المتصلين بيه. من غير مساعد مفعّل مفيش فتح درج — والطباعة والبيع شغالين عادي.</p>
 <label class="field" style="margin-top:10px"><span>شعار المحل (اختياري — صورة صغيرة أقل من 300 كيلو بتظهر على الفاتورة)</span><input id="sLogoFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange="onShopLogoChosen(this)"></label>
 <img id="sLogoPreview" class="shopLogo" style="display:none" alt="شعار المحل الحالي">
 <button class="ghost" type="button" id="removeLogoBtn" style="margin-top:8px;display:none;width:100%" onclick="removeShopLogo()">حذف شعار المحل من الفواتير</button>
@@ -312,6 +321,16 @@ img{max-width:100%}
 <label class="field" style="margin-top:10px"><span>موبايل صاحب المحل</span><input id="oPhone" type="tel"></label>
 <button class="primary" id="activateBtn" style="margin-top:12px" type="submit">تفعيل النسخة على الجهاز ده</button>
 </form>
+</div>
+<div class="card">
+<h2>ترخيص جهاز واحد لهذا المحل</h2>
+<p class="muted" style="margin-top:6px">البرنامج بيشتغل بتجربة 7 أيام من أول فتح على الجهاز ده، وبعدين محتاج مفتاح ترخيص مربوط ببصمة تثبيت الجهاز ده. انتهاء الترخيص مش بيمسح أي بيانات: تقدر تفتح البيانات وتعمل نسخة احتياطية في أي وقت، ولازم تفعّل ترخيص عشان تكمل عمليات البيع والشراء. نقل الترخيص لجهاز تاني: إلغاء التفعيل من الجهاز القديم الأول، وبعدين إصدار مفتاح جديد لبصمة الجهاز الجديد وتفعيله هناك — واستيراد النسخة الاحتياطية على الجهاز الجديد مش بيفعّل الترخيص تلقائيًا.</p>
+<p style="margin-top:10px"><strong>حالة الترخيص:</strong> <span id="licenseStatus" class="muted">جارٍ التحقق…</span><br><strong>بصمة تثبيت الجهاز:</strong> <span id="installFp" class="muted" dir="ltr"></span></p>
+<form style="margin-top:12px" onsubmit="return activateLicenseUI(event)">
+<label class="field"><span>مفتاح الترخيص</span><textarea id="licenseKeyText" rows="4" placeholder="الصق مفتاح الترخيص هنا"></textarea></label>
+<button class="primary" id="licenseActivateBtn" style="margin-top:12px" type="submit">تفعيل الترخيص على الجهاز ده</button>
+</form>
+<button class="ghost" id="deactivateLicenseBtn" type="button" style="margin-top:10px;width:100%" onclick="deactivateLicenseUI()">إلغاء تفعيل الترخيص من الجهاز ده (للنقل لجهاز تاني)</button>
 </div>
 <div class="card">
 <h2>الكود السري المحلي بتاعك</h2>
@@ -604,6 +623,164 @@ function hideLock(){var l=$('lockScreen');if(l)l.classList.remove('show');}
 async function unlockWithPin(){var v=($('unlockPin')&&$('unlockPin').value)||'';if(S.pinHash&&(await pinOk(v))){markUnlocked(true);hideLock();msg('اتفتح البرنامج بالكود السري بتاعك');}else{var mm=$('unlockMsg');if(mm)mm.textContent='الكود غلط، جرّب تاني';}}
 function maybeShowLock(){updatePinUI();if(S.pinHash&&!isUnlockedSession())showLock('');else hideLock();}
 
+function licenseStatusText(){
+  if(licenseVerified&&licenseVerified.ok){
+    if(licenseVerified.type==='permanent')return 'ترخيص دائم مفعّل على الجهاز ده';
+    return 'ترخيص تجريبي مفعّل على الجهاز ده — ينتهي '+dlFull(licenseVerified.expiresAt);
+  }
+  if(storedLicenseKey())return 'فيه مفتاح ترخيص متخزن على الجهاز ده لكنه مش ساري/مش مُتحقق منه الآن.';
+  var ts=trialStatus();
+  if(!ts.expired)return 'تجربة مجانية: باقي '+ts.daysLeft+' من 7 أيام على الجهاز ده.';
+  return 'انتهت التجربة على الجهاز ده. البيانات محفوظة — فعّل ترخيص أو صدّر نسخة احتياطية.';
+}
+function updateLicenseUI(){
+  var st=$('licenseStatus');if(st)st.textContent=licenseStatusText();
+  var fp=$('installFp');if(fp)fp.textContent=installFingerprint()+' ('+getInstallId()+')';
+  var db=$('deactivateLicenseBtn');if(db)db.disabled=!storedLicenseKey();
+}
+function updateLicenseGate(){
+  try{
+    var el=$('licenseScreen');if(!el)return;
+    var blocked=!licenseAllowsWrite();
+    el.style.display=blocked?'flex':'none';
+    if(blocked){var gm=$('licenseGateMsg');if(gm)gm.textContent='الترخيص على الجهاز ده مش مفعّل أو انتهت التجربة. بيانات المحل محفوظة زي ما هي ومش هتتمسح — فعّل الترخيص عشان تكمل البيع والشراء، أو صدّر نسخة احتياطية من بياناتك الأول.';}
+    updateLicenseUI();
+  }catch(e){}
+}
+async function activateLicenseText(txt){
+  var t=String(txt||'').trim();
+  if(!t)return {ok:false,reason:'empty'};
+  var r=await verifyLicenseToken(t,getInstallId());
+  if(!r.ok){licenseVerified=null;return r;}
+  try{lsSet(licenseStoreKey(),JSON.stringify({key:t,activatedAt:new Date(effectiveNow()).toISOString()}));}catch(e){}
+  licenseVerified=r;
+  return r;
+}
+async function activateLicenseUI(ev){
+  if(ev&&ev.preventDefault)ev.preventDefault();
+  var inp=$('licenseKeyText');var r=await activateLicenseText(inp?inp.value:'');
+  if(r.ok)msg('اتفعّل الترخيص على الجهاز ده بنجاح');else msg('التفعيل مرفوض: '+licenseReasonAr(r),true);
+  updateLicenseGate();
+  return false;
+}
+async function activateLicenseFromGate(){
+  var inp=$('licenseKeyInputGate');var r=await activateLicenseText(inp?inp.value:'');
+  var err=$('licenseGateErr');
+  if(r.ok){msg('اتفعّل الترخيص على الجهاز ده بنجاح');updateLicenseGate();}
+  else if(err)err.textContent='التفعيل مرفوض: '+licenseReasonAr(r);
+  return r.ok;
+}
+function deactivateLicense(){
+  try{localStorage.removeItem(licenseStoreKey());}catch(e){try{lsSet(licenseStoreKey(),'{}');}catch(_){}}
+  licenseVerified=null;
+}
+async function deactivateLicenseUI(){
+  deactivateLicense();
+  msg('اتلغى تفعيل الترخيص من الجهاز ده. عشان تنقله: إصدار مفتاح جديد لبصمة الجهاز الجديد، وفعّله هناك بعد استيراد النسخة الاحتياطية — الاستيراد لوحده مش بيفعّل أي ترخيص.');
+  updateLicenseGate();
+  return false;
+}
+
+/* ===== Phase 8: device install identity + offline license (no cloud) ===== */
+var LICENSE_PUBLIC_KEY_JWK={"kty": "EC", "x": "RbUKsUs4yXBtSenNPcmYgH7FPT5keEdBukfnevhiBWA", "y": "EpvB6Zsb7LxqYTqUBBBHhJ-pa0t6FhCLKooruQ9Kl3s", "crv": "P-256"};
+var LICENSE_TRIAL_DAYS=7;
+var licenseVerified=null;
+function licenseStoreKey(){return 'kashirLicense_'+COPY_CODE;}
+function trialStoreKey(){return 'kashirTrial_'+COPY_CODE;}
+function installStoreKey(){return 'kashirInstall_'+COPY_CODE;}
+function helperStoreKey(){return 'kashirHelper_'+COPY_CODE;}
+function randomHexId(n){
+  try{if(window.crypto&&crypto.getRandomValues){var a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0');}).join('');}}catch(e){}
+  return Date.now().toString(36)+'-'+Math.floor(Math.random()*1e9).toString(36)+'-'+Math.floor(Math.random()*1e9).toString(36);
+}
+function getInstallId(){
+  var v='';try{v=lsGet(installStoreKey())||'';}catch(e){}
+  if(!/^[A-Za-z0-9-]{8,96}$/.test(v)){v='inst-'+randomHexId(16);try{lsSet(installStoreKey(),v);}catch(e){}}
+  return v;
+}
+function installFingerprint(){return simpleHash('install:'+getInstallId()).slice(0,17);}
+function trialData(){
+  var now=Date.now();var o=null;
+  try{var raw=lsGet(trialStoreKey());if(raw)o=JSON.parse(raw);}catch(e){o=null;}
+  if(!o||!isFinite(parseInt(o.start,10))){o={start:now,maxSeen:now};try{lsSet(trialStoreKey(),JSON.stringify(o));}catch(e){}}
+  return o;
+}
+function effectiveNow(){
+  var t=trialData();var now=Date.now();
+  var eff=Math.max(now,parseInt(t.maxSeen,10)||0,parseInt(t.start,10)||0);
+  if(eff>(parseInt(t.maxSeen,10)||0)){t.maxSeen=eff;try{lsSet(trialStoreKey(),JSON.stringify(t));}catch(e){}}
+  return eff;
+}
+function trialStatus(){
+  var t=trialData();var start=parseInt(t.start,10)||Date.now();
+  var exp=start+LICENSE_TRIAL_DAYS*86400000;var eff=effectiveNow();
+  return {start:start,expiresAt:exp,now:eff,expired:eff>exp,daysLeft:Math.max(0,Math.ceil((exp-eff)/86400000))};
+}
+function b64urlToBytes(s){
+  var x=String(s||'').replace(/-/g,'+').replace(/_/g,'/');
+  while(x.length%4)x+='=';
+  var bin=atob(x);var b=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+  return b;
+}
+function parseLicenseKey(txt){
+  var t=String(txt||'').trim();var parts=t.split('.');
+  if(parts.length!==3||parts[0]!=='KD1')return null;
+  var payload=null;
+  try{payload=JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[1])));}catch(e){return null;}
+  if(!payload||payload.v!==1||!payload.client||!payload.lic||!payload.inst||!payload.type)return null;
+  return {payload:payload,sig:b64urlToBytes(parts[2]),signed:parts[0]+'.'+parts[1]};
+}
+async function verifyLicenseToken(txt,expectedInstallId){
+  try{
+    if(!window.crypto||!crypto.subtle)return {ok:false,reason:'crypto-unavailable'};
+    var p=parseLicenseKey(txt);if(!p)return {ok:false,reason:'bad-format'};
+    var key=await crypto.subtle.importKey('jwk',LICENSE_PUBLIC_KEY_JWK,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    var okSig=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},key,p.sig,new TextEncoder().encode(p.signed));
+    if(!okSig)return {ok:false,reason:'bad-signature'};
+    if(p.payload.client!==COPY_CODE)return {ok:false,reason:'client-mismatch',payload:p.payload};
+    if(expectedInstallId&&p.payload.inst!==expectedInstallId)return {ok:false,reason:'install-mismatch',payload:p.payload};
+    var eff=effectiveNow();var exp=parseInt(p.payload.exp,10)||0;
+    if(p.payload.type==='permanent'){
+      if(exp&&eff>exp)return {ok:false,reason:'expired',payload:p.payload};
+      return {ok:true,type:'permanent',expiresAt:exp||0,payload:p.payload};
+    }
+    if(p.payload.type==='trial'){
+      var texp=exp||((parseInt(p.payload.iat,10)||eff)+LICENSE_TRIAL_DAYS*86400000);
+      if(eff>texp)return {ok:false,reason:'expired',payload:p.payload};
+      return {ok:true,type:'trial',expiresAt:texp,payload:p.payload};
+    }
+    return {ok:false,reason:'bad-type',payload:p.payload};
+  }catch(e){return {ok:false,reason:'verify-error'};}
+}
+function storedLicenseKey(){
+  var raw='';try{raw=lsGet(licenseStoreKey())||'';}catch(e){}
+  if(!raw)return '';
+  try{var o=JSON.parse(raw);return (o&&o.key)?String(o.key):'';}catch(e){return raw;}
+}
+async function verifyStoredLicense(){
+  var k=storedLicenseKey();
+  if(!k){licenseVerified=null;return {ok:false,reason:'none'};}
+  var r=await verifyLicenseToken(k,getInstallId());
+  licenseVerified=r.ok?r:null;
+  return r;
+}
+function licenseAllowsWrite(){
+  if(licenseVerified&&licenseVerified.ok)return true;
+  try{return !trialStatus().expired;}catch(e){return true;}
+}
+function licenseReasonAr(r){
+  var m={'bad-format':'المفتاح مش مكتوب بصيغة صحيحة','bad-signature':'توقيع المفتاح مش سليم — المفتاح متغيّر أو مش صادر منّا','client-mismatch':'المفتاح ده مش لنسخة العميل دي','install-mismatch':'المفتاح ده مربوط بجهاز تاني — لازم إلغاء تفعيل القديم وإصدار مفتاح لبصمة الجهاز ده','expired':'مدة المفتاح انتهت','crypto-unavailable':'المتصفح مش بيدعم التحقق من التوقيع هنا','bad-type':'نوع الترخيص مش معروف','verify-error':'التحقق حصل فيه مشكلة','none':'لسه مفيش ترخيص مفعّل','empty':'اكتب مفتاح الترخيص الأول'};
+  return (r&&m[r.reason])||'التفعيل مرفوض';
+}
+function guardLicenseWrite(){
+  if(licenseAllowsWrite())return true;
+  msg('التجربة انتهت على الجهاز ده ومفيش ترخيص ساري — مقدرتش أنفّذ العملية. بيانات المحل محفوظة زي ما هي ومش هتتمسح: فعّل ترخيص من الإعدادات، أو صدّر نسخة احتياطية من بياناتك في أي وقت.',true);
+  updateLicenseGate();
+  return false;
+}
+
+
 function uid(p){return p+'-'+Date.now()+'-'+Math.floor(Math.random()*100000);}
 function money(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م';}
 function dl(ts){return new Intl.DateTimeFormat('ar-EG',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}).format(ts);}
@@ -640,8 +817,10 @@ function onSaleSearchKey(ev){
 }
 var scanBuffer='',scanStartTs=0,scanLastTs=0;
 function onGlobalScanKey(ev){
-  if(!ev||!ev.key)return;
+  if(!ev||!ev.key||ev.repeat)return;
   if(ev.ctrlKey||ev.altKey||ev.metaKey)return;
+  var lgs=$('licenseScreen');if(lgs&&lgs.style&&lgs.style.display==='flex')return;
+  var lks2=$('lockScreen');if(lks2&&lks2.classList&&lks2.classList.contains&&lks2.classList.contains('show'))return;
   var tg=ev.target;var tag=tg&&tg.tagName?String(tg.tagName).toUpperCase():'';
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(tg&&tg.isContentEditable))return;
   var now=Date.now();
@@ -666,8 +845,44 @@ function printShownSale(){
   printSale(shownSaleId);return true;
 }
 function openCashDrawer(){
-  msg('فتح درج النقود مش مفعّل من المتصفح: محتاج مساعد محلي على جهاز الكاشير وطابعة/درج متصلين بيه. الطباعة الحالية شغالة زي ما هي ولسه ما فيش فتح درج فعلي.',true);return false;
+  var cfg=helperConfig();
+  if(!cfg.token){
+    msg('فتح درج النقود محتاج مساعد محلي على جهاز الكاشير وطابعة/درج متصلين بيه. لسه ما فيش مساعد مفعّل على الجهاز ده (ما فيش رمز مساعد محفوظ في الإعدادات)، فمفيش فتح درج فعلي. الطباعة الحالية شغالة زي ما هي.',true);
+    return false;
+  }
+  return testCashDrawerUI();
 }
+
+function helperConfig(){
+  var url='http://127.0.0.1:8642',token='';
+  try{var o=JSON.parse(lsGet(helperStoreKey())||'{}');if(o&&o.url)url=String(o.url);if(o&&o.token)token=String(o.token);}catch(e){}
+  return {url:String(url||'').replace(/\/+$/,''),token:token};
+}
+async function requestCashDrawerOpen(cfg){
+  cfg=cfg||helperConfig();
+  if(!cfg.token)return {ok:false,reason:'helper-not-configured'};
+  if(typeof fetch!=='function')return {ok:false,reason:'no-fetch'};
+  var ctrl=null,timer=null;
+  try{
+    if(typeof AbortController==='function'){ctrl=new AbortController();timer=setTimeout(function(){try{ctrl.abort();}catch(e){}},2500);}
+  }catch(e){ctrl=null;}
+  try{
+    var res=await fetch(cfg.url+'/drawer',{method:'POST',headers:{'Content-Type':'application/json','X-Kashir-Token':cfg.token},body:JSON.stringify({action:'openDrawer',at:new Date().toISOString()}),signal:ctrl?ctrl.signal:undefined});
+    var data=null;try{data=await res.json();}catch(e){data=null;}
+    if(res&&res.ok&&data&&data.ok===true)return {ok:true,data:data};
+    return {ok:false,reason:'helper-refused',status:res?res.status:0,data:data};
+  }catch(e){return {ok:false,reason:'helper-unreachable'};}
+  finally{if(timer)clearTimeout(timer);}
+}
+async function testCashDrawerUI(){
+  var cfg=helperConfig();
+  if(!cfg.token){msg('فتح درج النقود محتاج المساعد المحلي: لسه ما فيش مساعد مفعّل على الجهاز ده (ما فيش رمز مساعد محفوظ في الإعدادات)، فمفيش فتح فعلي حصل. الطباعة الحالية شغالة زي ما هي.',true);return false;}
+  var r=await requestCashDrawerOpen(cfg);
+  if(r.ok)msg('المساعد المحلي أكّد فتح الدرج فعليًا على الجهاز المتصل بيه');
+  else{var why=r.reason==='helper-unreachable'?'المساعد مش شغال أو مش متوصل على العنوان ده':(r.data&&r.data.error)?String(r.data.error):'المساعد رفض الفتح';msg('المساعد المحلي ما أكّدش فتح الدرج ('+why+') — ما حصلش فتح فعلي. اتأكد إن المساعد شغال والطابعة/الدرج متوصلين بيه.',true);}
+  return r.ok;
+}
+
 function salesTabVisible(){var t=$('tab-sales');return !t||!t.style||t.style.display!=='none';}
 function onPosShortcutKey(ev){
   if(!ev||!ev.key)return false;
@@ -869,7 +1084,7 @@ function updateReturnTotals(){
   else{var cred=r2(Math.min(comp.total,numOr(c.sale.remaining)));var exc=r2(comp.total-cred);extra='هيتخصم من المتبقي/المديونية: '+money(cred)+(exc>0?' · وهيترد نقداً: '+money(exc):'');}
   box.innerHTML='<div class="total"><span>المرتجع قبل خصم الفاتورة</span><span>'+money(comp.grossTotal)+'</span></div>'+(comp.discountShare>0?'<div class="total"><span>خصم الفاتورة المسترجع تناسبيًا</span><span>- '+money(comp.discountShare)+'</span></div>':'')+'<div class="grand"><span>إجمالي المرتجع</span><span>'+money(comp.total)+'</span></div><div class="muted">'+esc(extra)+' · والكمية هترجع للمخزون</div>';
 }
-function saveReturnUI(){
+function saveReturnUI(){if(!guardLicenseWrite())return;
   if(returnSubmitting)return;
   var c=collectReturnReq();
   if(!c||!c.sale){msg('اختار فاتورة البيع الأصلية الأول',true);return;}
@@ -904,7 +1119,7 @@ function renderTabs(){
   document.title=(S.shopName||'محلي')+' — كاشير الدكان';
   $('shopMeta').textContent=[sectorName(),S.address,S.phone].filter(Boolean).join(' · ');
   var sec=$('sSector');if(sec){sec.innerHTML=SECTORS.map(function(x){return '<option value="'+x.id+'">'+esc(x.name)+'</option>';}).join('');sec.value=S.sector||'supermarket';}
-  $('sName').value=S.shopName;$('sPhone').value=S.phone;$('sAddress').value=S.address;var sp=$('sPrinter');if(sp)sp.value=printerSizeVal();var lp=$('sLogoPreview');if(lp){if(S.shopLogo){lp.src=S.shopLogo;lp.style.display='block';}else{lp.style.display='none';}}var rb=$('removeLogoBtn');if(rb)rb.style.display=S.shopLogo?'block':'none';
+  $('sName').value=S.shopName;$('sPhone').value=S.phone;$('sAddress').value=S.address;var sp=$('sPrinter');if(sp)sp.value=printerSizeVal();var hu0=$('sHelperUrl'),ht0=$('sHelperToken');if(hu0){var hc0=helperConfig();hu0.value=hc0.url;if(ht0)ht0.value=hc0.token;}var lp=$('sLogoPreview');if(lp){if(S.shopLogo){lp.src=S.shopLogo;lp.style.display='block';}else{lp.style.display='none';}}var rb=$('removeLogoBtn');if(rb)rb.style.display=S.shopLogo?'block':'none';
   updateCopyUI();
   updatePinUI();
 }
@@ -1023,6 +1238,7 @@ function renderCart(){
 function setPay(m){payment=m;renderSaleMeta();}
 function saveSale(){
   if(saleSubmitting)return;
+  if(!guardLicenseWrite())return;
   var lines=cartLines();
   if(!lines.length){msg('أضف صنف واحد على الأقل للسلة أولاً',true);return;}
   var cid=$('saleCustomer').value;
@@ -1055,7 +1271,7 @@ function renderPurchaseForm(){
   var list=$('purProductList');if(!list)return;
   list.innerHTML=S.products.map(function(p){return '<option value="'+esc(p.name)+'"></option>';}).join('');
 }
-function savePurchase(ev){
+function savePurchase(ev){if(!guardLicenseWrite())return false;
   ev.preventDefault();
   if(purchaseSubmitting)return false;
   var nameEl=$('purProductName');var name=nameEl?nameEl.value.trim():'';
@@ -1115,7 +1331,7 @@ function startEditProduct(id){
   $('productFormTitle').textContent='تعديل الصنف';$('productSubmit').textContent='حفظ تعديل الصنف';$('productCancel').style.display='block';
   msg('تعديل '+p.name);renderCatChips();window.scrollTo(0,0);
 }
-function saveProduct(ev){
+function saveProduct(ev){if(!guardLicenseWrite())return false;
   ev.preventDefault();
   var name=$('pName').value.trim();var sell=r2(Math.max(0,parseFloat($('pSell').value)||0));
   if(!name){msg('اكتب اسم الصنف',true);return false;}
@@ -1163,7 +1379,7 @@ function startEditCustomer(id){
   $('customerFormTitle').textContent='تعديل العميل';$('customerSubmit').textContent='حفظ تعديل العميل';$('customerCancel').style.display='block';
   msg('تعديل '+c.name);window.scrollTo(0,0);
 }
-function saveCustomer(ev){
+function saveCustomer(ev){if(!guardLicenseWrite())return false;
   ev.preventDefault();
   var name=$('cName').value.trim();
   if(!name){msg('اكتب اسم العميل',true);return false;}
@@ -1295,7 +1511,7 @@ function transferCashBank(amount,direction,bankId){
   save();msg('تم التحويل بقيمة '+money(amt)+(toBank?' من الخزنة إلى بنك '+bk.name:' من بنك '+bk.name+' إلى الخزنة')+' — القيدان مرتبطان ومش دخل ولا مصروف');renderAll();return {outEntry:outE,inEntry:inE,transferId:tid};
 }
 function supplierDebtTotal(){return S.suppliers.reduce(function(a,s){return a+Math.max(0,parseFloat(s.balance)||0);},0);}
-function saveTreasury(ev){ev.preventDefault();if(paymentSubmitting)return false;var amt=r2(parseFloat($('tAmount').value)||0);if(amt<=0){msg('اكتب مبلغ حركة الخزنة الأول',true);return false;}var method=$('tMethod').value;if(method==='شيك'&&!$('tCheque').value.trim()){msg('اكتب رقم الشيك الأول',true);return false;}var type=$('tType').value;var catEl=$('tCategory');var cat=(type==='صرف'&&catEl&&EXPENSE_CATS.indexOf(catEl.value)>-1)?catEl.value:'';var bankRaw=$('tBank')?$('tBank').value:'';var bk=bankById(bankRaw);var bankId=bk?bk.id:'';var bankText=bk?bk.name:strOr(bankRaw).trim();paymentSubmitting=true;try{if(method==='شيك'){createPendingChequeEntry({direction:type,amount:amt,chequeNo:$('tCheque').value,party:$('tParty').value,bankId:bankId,bank:bankText,note:$('tNote').value||'شيك معلّق',category:cat});}else if(method==='بنك'){addTreasury(type,amt,'بنك',bankText,'',$('tParty').value,$('tNote').value,{category:cat,bankId:bankId});}else{addTreasury(type,amt,method,bankText,$('tCheque').value,$('tParty').value,$('tNote').value,{category:cat});}['tAmount','tBank','tCheque','tParty','tNote'].forEach(function(id){var elx=$(id);if(elx)elx.value='';});if(catEl)catEl.value='أخرى';save();msg('تم تسجيل حركة '+type+' بقيمة '+money(amt)+(method==='شيك'?' — الشيك معلّق ومش داخل أي رصيد لحد ما يتحصّل من سجل الشيكات تحت':''));renderAll();}finally{paymentSubmitting=false;}return false;}
+function saveTreasury(ev){ev.preventDefault();if(!guardLicenseWrite())return false;if(paymentSubmitting)return false;var amt=r2(parseFloat($('tAmount').value)||0);if(amt<=0){msg('اكتب مبلغ حركة الخزنة الأول',true);return false;}var method=$('tMethod').value;if(method==='شيك'&&!$('tCheque').value.trim()){msg('اكتب رقم الشيك الأول',true);return false;}var type=$('tType').value;var catEl=$('tCategory');var cat=(type==='صرف'&&catEl&&EXPENSE_CATS.indexOf(catEl.value)>-1)?catEl.value:'';var bankRaw=$('tBank')?$('tBank').value:'';var bk=bankById(bankRaw);var bankId=bk?bk.id:'';var bankText=bk?bk.name:strOr(bankRaw).trim();paymentSubmitting=true;try{if(method==='شيك'){createPendingChequeEntry({direction:type,amount:amt,chequeNo:$('tCheque').value,party:$('tParty').value,bankId:bankId,bank:bankText,note:$('tNote').value||'شيك معلّق',category:cat});}else if(method==='بنك'){addTreasury(type,amt,'بنك',bankText,'',$('tParty').value,$('tNote').value,{category:cat,bankId:bankId});}else{addTreasury(type,amt,method,bankText,$('tCheque').value,$('tParty').value,$('tNote').value,{category:cat});}['tAmount','tBank','tCheque','tParty','tNote'].forEach(function(id){var elx=$(id);if(elx)elx.value='';});if(catEl)catEl.value='أخرى';save();msg('تم تسجيل حركة '+type+' بقيمة '+money(amt)+(method==='شيك'?' — الشيك معلّق ومش داخل أي رصيد لحد ما يتحصّل من سجل الشيكات تحت':''));renderAll();}finally{paymentSubmitting=false;}return false;}
 function reverseTreasury(id,reason,internal){
   var e=S.treasury.find(function(x){return x.id===id;});
   if(!e){msg('حركة الخزنة دي مش موجودة',true);return null;}
@@ -1343,7 +1559,7 @@ function reverseTreasuryUI(id){
 function delTreasury(id,reason){return reverseTreasury(id,reason||'تصحيح حركة خزنة — عكس القيد بدل حذفه');}
 function clearSupplierForm(){editSupplierId='';['supName','supPhone','supBalance','supAdjReason'].forEach(function(id){$(id).value='';});$('supplierFormTitle').textContent='مورد جديد';$('supplierSubmit').textContent='إضافة المورد';$('supplierCancel').style.display='none';}
 function startEditSupplier(id){var s=supById(id);if(!s)return;editSupplierId=id;$('supName').value=s.name;$('supPhone').value=s.phone||'';$('supBalance').value=s.balance||0;$('supAdjReason').value='';$('supplierFormTitle').textContent='تعديل المورد';$('supplierSubmit').textContent='حفظ تعديل المورد';$('supplierCancel').style.display='block';msg('تعديل '+s.name);window.scrollTo(0,0);}
-function saveSupplier(ev){ev.preventDefault();var name=$('supName').value.trim();if(!name){msg('اكتب اسم المورد الأول',true);return false;}var bal=r2(Math.max(0,parseFloat($('supBalance').value)||0));
+function saveSupplier(ev){if(!guardLicenseWrite())return false;ev.preventDefault();var name=$('supName').value.trim();if(!name){msg('اكتب اسم المورد الأول',true);return false;}var bal=r2(Math.max(0,parseFloat($('supBalance').value)||0));
 if(editSupplierId){var s=supById(editSupplierId);if(s){var oldBal=r2(s.balance);if(bal!==oldBal){var reason=($('supAdjReason')?$('supAdjReason').value:'').trim();if(!reason){msg('غيّرت الرصيد أثناء التعديل — اكتب سبب التسوية الأول أو رجّع الرصيد زي ما هو',true);return false;}var delta=r2(bal-oldBal);s.name=name;s.phone=$('supPhone').value.trim();s.balance=bal;addTreasury(delta>0?'قبض':'صرف',Math.abs(delta),'تسوية','','',name,'تسوية رصيد مورد',{supplierId:s.id,reason:reason});}else{s.name=name;s.phone=$('supPhone').value.trim();}}msg('تم تعديل '+name);}
 else{var ex=S.suppliers.find(function(x){return x.name===name;});if(ex){ex.phone=$('supPhone').value.trim()||ex.phone;msg('المورد موجود خلاص — اتحدّث رقمه بس والرصيد ما اتغيرش (الرصيد الافتتاحي عند الإنشاء)');}else{S.suppliers.push({id:uid('sup'),name:name,phone:$('supPhone').value.trim(),balance:bal,openingBalance:bal});clearSupplierTombstone(name);msg('تمت إضافة المورد '+name);}}save();clearSupplierForm();renderAll();return false;}
 function delSupplier(id){var s=supById(id);if(!s)return false;if((parseFloat(s.balance)||0)>0){msg('المورد عليه مديونية لسه، سددها الأول وبعدين امسحه',true);return false;}if(!confirmAction('متأكد تحذف المورد «'+s.name+'»؟ لو عليه مديونية صفر الحذف هيتأكد وهيتحفظ قبر يمنع رجوع مديونيته من المشتريات القديمة.'))return false;if(!Array.isArray(S.deletedSuppliers))S.deletedSuppliers=[];S.deletedSuppliers.push({id:s.id,name:s.name});
@@ -1379,11 +1595,11 @@ function renderAccounts(){
   $('suppliersTitle').textContent='الموردون ('+S.suppliers.length+')';
   $('suppliersList').innerHTML=S.suppliers.length?S.suppliers.map(function(s){var pay=(parseFloat(s.balance)||0)>0?'<div class="strong" style="color:var(--red)">علينا '+money(s.balance)+'</div><input id="suppay-'+s.id+'" type="number" min="0" step="0.01" placeholder="مبلغ السداد" style="min-height:40px;margin-top:6px" aria-label="مبلغ سداد '+esc(s.name)+'"><select id="suppaymethod-'+s.id+'" aria-label="طريقة سداد '+esc(s.name)+'" style="min-height:40px;margin-top:6px"><option>نقدي</option><option>بنك</option><option>شيك</option></select><select id="suppaybank-'+s.id+'" aria-label="بنك سداد '+esc(s.name)+'" style="min-height:40px;margin-top:6px"><option value="">بنك مسمى (اختياري)</option>'+arrOr(S.banks).map(function(b){return '<option value="'+esc(b.id)+'">'+esc(b.name)+'</option>';}).join('')+'</select><div style="margin-top:6px;display:flex;flex-direction:column;gap:6px"><button type="button" class="small" onclick="paySupplier(\''+s.id+'\')">سداد جزئي</button><button type="button" class="small" onclick="paySupplierFull(\''+s.id+'\')">سداد كامل</button></div>':'<span class="badge ok">خالص</span>';return '<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><div class="strong">'+esc(s.name)+'</div><div class="muted">'+esc(s.phone||'بدون رقم')+'</div><div class="btns"><button type="button" class="small" onclick="startEditSupplier(\''+s.id+'\')">تعديل</button><button type="button" class="danger" onclick="delSupplier(\''+s.id+'\')">حذف</button></div></div><div style="text-align:left;min-width:130px">'+pay+'</div></div>';}).join(''):'<div class="empty">لسه مفيش موردين مسجلين. المشتريات هتسجل المورد تلقائياً هنا.</div>';
 }
-function saveBankForm(ev){ev.preventDefault();var b=addBank($('bankName').value,$('bankOpening').value);if(!b)return false;$('bankName').value='';$('bankOpening').value='';save();msg('تمت إضافة بنك '+b.name+' برصيد افتتاحي '+money(b.openingBalance));renderAll();return false;}
+function saveBankForm(ev){ev.preventDefault();if(!guardLicenseWrite())return false;var b=addBank($('bankName').value,$('bankOpening').value);if(!b)return false;$('bankName').value='';$('bankOpening').value='';save();msg('تمت إضافة بنك '+b.name+' برصيد افتتاحي '+money(b.openingBalance));renderAll();return false;}
 function editBankUI(id){var b=bankById(id);if(!b)return;var nm=b.name,ob=String(b.openingBalance);try{var n2=prompt('اسم البنك؟',b.name);if(n2===null)return;nm=n2;var o2=prompt('الرصيد الافتتاحي لبنك '+nm+'؟ (ج.م)',String(b.openingBalance));if(o2===null)return;ob=o2;}catch(e){}var up=updateBank(id,nm,ob);if(!up)return;save();msg('تم تعديل بنك '+up.name+' — الرصيد الافتتاحي '+money(up.openingBalance));renderAll();}
 function deleteBankUI(id){var b=bankById(id);if(!b)return;if(!confirmAction('تحذف بنك «'+b.name+'»؟ الحذف بيتم بس لو مفيش حركات ولا شيكات مرتبطة ورصيده صفر.'))return;if(deleteBank(id)){save();msg('اتحذف بنك '+b.name);renderAll();}}
-function saveTransferForm(ev){ev.preventDefault();var amt=parseFloat($('trfAmount').value)||0;var dirEl=$('trfDir');var dir=dirEl?dirEl.value:'toBank';var bkEl=$('trfBank');transferCashBank(amt,dir,bkEl?bkEl.value:'');return false;}
-function saveChequeForm(ev){ev.preventDefault();var amt=r2(parseFloat($('chkAmount').value)||0);if(amt<=0){msg('اكتب مبلغ الشيك الأول',true);return false;}var bk=bankById($('chkBank')?$('chkBank').value:'');var res=createPendingChequeEntry({direction:$('chkDir').value,amount:amt,party:$('chkParty').value,chequeNo:$('chkNo').value,dueDate:$('chkDue').value,bankId:bk?bk.id:'',bank:bk?bk.name:'',note:$('chkNote').value||'شيك معلّق'});if(!res)return false;['chkAmount','chkParty','chkNo','chkDue','chkNote'].forEach(function(x){var elx=$(x);if(elx)elx.value='';});save();msg('تم تسجيل الشيك '+res.cheque.number+' معلّق بقيمة '+money(amt)+' — مش داخل أي رصيد لحد ما يتحصّل');renderAll();return false;}
+function saveTransferForm(ev){ev.preventDefault();if(!guardLicenseWrite())return false;var amt=parseFloat($('trfAmount').value)||0;var dirEl=$('trfDir');var dir=dirEl?dirEl.value:'toBank';var bkEl=$('trfBank');transferCashBank(amt,dir,bkEl?bkEl.value:'');return false;}
+function saveChequeForm(ev){ev.preventDefault();if(!guardLicenseWrite())return false;var amt=r2(parseFloat($('chkAmount').value)||0);if(amt<=0){msg('اكتب مبلغ الشيك الأول',true);return false;}var bk=bankById($('chkBank')?$('chkBank').value:'');var res=createPendingChequeEntry({direction:$('chkDir').value,amount:amt,party:$('chkParty').value,chequeNo:$('chkNo').value,dueDate:$('chkDue').value,bankId:bk?bk.id:'',bank:bk?bk.name:'',note:$('chkNote').value||'شيك معلّق'});if(!res)return false;['chkAmount','chkParty','chkNo','chkDue','chkNote'].forEach(function(x){var elx=$(x);if(elx)elx.value='';});save();msg('تم تسجيل الشيك '+res.cheque.number+' معلّق بقيمة '+money(amt)+' — مش داخل أي رصيد لحد ما يتحصّل');renderAll();return false;}
 function collectChequeUI(id,dest){var bkId='';if(dest==='بنك'){var sel=$('chkbank-'+id);bkId=sel?sel.value:'';}collectCheque(id,dest,bkId);}
 function cancelChequeUI(id){var c=chequeById(id);if(!c)return;var reason='';try{reason=prompt('سبب إلغاء / ارتجاع الشيك '+c.number+'؟ قيده هيتعكس بسبب موثّق.','شيك ملغي / مرتجع');}catch(e){}if(reason===null||!String(reason).trim()){msg('لازم تكتب سبب الإلغاء الأول',true);return;}cancelCheque(id,reason);}function renderReports(){
   var profit=grossProfit();
@@ -1448,7 +1664,7 @@ function onShopLogoChosen(input){
 function removeShopLogo(){S.shopLogo='';save();msg('اتشال شعار المحل من الفواتير');renderAll();}
 function saveSettings(ev){
   ev.preventDefault();
-  S.shopName=$('sName').value.trim()||'محلي';S.phone=$('sPhone').value.trim();S.address=$('sAddress').value.trim();if($('sSector'))S.sector=$('sSector').value||'supermarket';S.printerSize=sanitizePrinterSize($('sPrinter')?$('sPrinter').value:'80');
+  S.shopName=$('sName').value.trim()||'محلي';S.phone=$('sPhone').value.trim();S.address=$('sAddress').value.trim();if($('sSector'))S.sector=$('sSector').value||'supermarket';S.printerSize=sanitizePrinterSize($('sPrinter')?$('sPrinter').value:'80');var hu=$('sHelperUrl'),ht=$('sHelperToken');if(hu){try{lsSet(helperStoreKey(),JSON.stringify({url:(hu.value||'').trim(),token:ht?ht.value.trim():''}));}catch(e){}}
   save();msg('تم حفظ بيانات المحل');renderAll();return false;
 }
 function backupDataFromState(st,copyCodeForExport){return {app:APP_NAME,version:BACKUP_FORMAT_VERSION,schemaVersion:SCHEMA_VERSION,exportedAt:new Date().toISOString(),products:st.products,customers:st.customers,sales:st.sales,purchases:st.purchases,suppliers:st.suppliers,treasury:st.treasury,returns:(st.returns||[]),nextReturnNumber:(st.nextReturnNumber||1),banks:(st.banks||[]),cheques:(st.cheques||[]),nextChequeNumber:(st.nextChequeNumber||1),deletedSuppliers:(st.deletedSuppliers||[]),sector:(st.sector||'supermarket'),shopName:st.shopName,phone:st.phone,address:st.address,printerSize:(st.printerSize||'80'),shopLogo:(st.shopLogo||''),nextSaleNumber:st.nextSaleNumber,copyCode:(copyCodeForExport||st.copyCode||COPY_CODE),ownerName:(st.ownerName||''),ownerPhone:(st.ownerPhone||''),activatedAt:(st.activatedAt||'')};}
@@ -1529,7 +1745,7 @@ function showStartupError(e){
   try{var m=$('msg');if(m)m.innerHTML='<div class="err">حصلت مشكلة أثناء فتح البرنامج، وبياناتك المحفوظة على الجهاز متمسحتش. اقفل البرنامج وافتحه تاني. لو المشكلة فضلت، متعملش مسح بيانات — اعمل نسخة احتياطية من الإعدادات أو كلّم الدعم. تفاصيل المشكلة: '+esc((e&&e.message)||e)+'</div>';}catch(_){}
 }
 if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('keydown',onPosShortcutKey);document.addEventListener('keydown',onGlobalScanKey);}
-try{renderAll();goTab('home');maybeShowLock();if(loadWarning)msg(loadWarning,true);}catch(e){showStartupError(e);}
+try{renderAll();goTab('home');maybeShowLock();updateLicenseGate();verifyStoredLicense().then(function(){updateLicenseGate();}).catch(function(){});if(loadWarning)msg(loadWarning,true);}catch(e){showStartupError(e);}
 </script>
 </body>
 </html>
