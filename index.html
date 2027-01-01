@@ -76,6 +76,10 @@ button{font-family:inherit;cursor:pointer}
 .bar>div{height:100%;background:var(--blue);border-radius:999px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;line-height:1.8}
+img{max-width:100%}
+.pchip,.card,.kpi,.row>div{min-width:0}
+@media (min-width:1100px){main{max-width:1240px}.pgrid{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:repeat(4,1fr)}}
+@media (min-width:1600px){main{max-width:1400px}.pgrid{grid-template-columns:repeat(4,1fr)}}
 @media print{body>*{display:none!important}#printArea{display:block!important}#printArea *{visibility:visible}#printArea .btns{display:none!important}#printArea .receipt{border:0;border-radius:0;padding:0;margin:0 auto;color:#000;background:#fff}#printArea .shopLogo{max-width:45mm;max-height:22mm}#printArea .rt th,#printArea .rt td{border-bottom-color:#bbb}#printArea .rsub{color:#333}}
 @page p58{size:58mm auto;margin:2mm}
 @page p80{size:80mm auto;margin:3mm}
@@ -113,6 +117,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <div class="card">
 <h2>بيع سريع</h2>
 <label class="field"><span>ابحث بالاسم أو الباركود</span><input id="saleSearch" oninput="renderSaleGrid()" onkeydown="onSaleSearchKey(event)" placeholder="اكتب اسم الصنف أو امسح الباركود..."></label>
+<p class="muted" id="posHints" style="margin-top:8px">اختصارات الكاشير: F2 للبحث والمسح • Alt+1 نقدي • Alt+2 آجل • Alt+3 حفظ الفاتورة • Alt+4 طباعة المعروضة • Alt+5 إفراغ السلة • Esc لتفريغ البحث. قارئ الباركود USB بيشتغل زي لوحة مفاتيح سريعة وينتهي بـEnter — الصنف بيضاف للسلة على طول.</p>
 <div class="chips" id="saleCats"></div>
 <div class="pgrid" id="saleGrid"></div>
 </div>
@@ -123,9 +128,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <label class="field"><span>خصم (ج.م)</span><input id="discount" type="number" min="0" step="0.01" placeholder="0" oninput="renderCart()"></label>
 <label class="field"><span>العميل (للببيع الآجل)</span><select id="saleCustomer"></select></label>
 </div>
-<div class="seg"><button type="button" id="payCash" onclick="setPay('نقدي')">نقدي</button><button type="button" id="payCredit" onclick="setPay('آجل')">آجل</button></div>
+<div class="seg"><button type="button" id="payCash" title="Alt+1 — نقدي" onclick="setPay('نقدي')">نقدي</button><button type="button" id="payCredit" title="Alt+2 — آجل" onclick="setPay('آجل')">آجل</button></div>
 <div id="cartTotals" style="margin-top:10px"></div>
-<button class="primary" id="saveSaleBtn" style="margin-top:12px" onclick="saveSale()">حفظ الفاتورة</button>
+<button class="primary" id="saveSaleBtn" style="margin-top:12px" title="Alt+3 — حفظ الفاتورة" onclick="saveSale()">حفظ الفاتورة</button>
+<button class="ghost" id="clearCartBtn" style="margin-top:8px;width:100%" type="button" title="Alt+5 — إفراغ السلة الحالية" onclick="clearCart()">إفراغ السلة الحالية (من غير حفظ)</button>
 </div>
 <div class="card" id="savedSalesCard"><h2>آخر الفواتير المحفوظة</h2><div id="salesList"></div></div>
 <div class="card" id="returnsCard"><h2>مرتجعات المبيعات وتصحيح الفواتير</h2>
@@ -289,6 +295,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <label class="field" style="margin-top:10px"><span>رقم الموبايل</span><input id="sPhone" type="tel"></label>
 <label class="field" style="margin-top:10px"><span>العنوان</span><textarea id="sAddress"></textarea></label>
 <label class="field" style="margin-top:10px"><span>مقاس الطابعة على الفواتير</span><select id="sPrinter"><option value="58">حرارية 58 مم</option><option value="80" selected>حرارية 80 مم</option><option value="a4">ورقة A4 عادية</option></select></label>
+<p class="muted" style="margin-top:6px">درج النقود: المتصفح لوحده ما يقدرش يفتح الدرج — ده محتاج مساعد محلي صغير على جهاز الكاشير يوصل بالطابعة عند الطباعة. لسه ما اتفعّلش: الطباعة والبيع شغالين زي ما هما، وهنفعّله بس بعد اختباره على طابعة ودرج حقيقيين.</p>
 <label class="field" style="margin-top:10px"><span>شعار المحل (اختياري — صورة صغيرة أقل من 300 كيلو بتظهر على الفاتورة)</span><input id="sLogoFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" onchange="onShopLogoChosen(this)"></label>
 <img id="sLogoPreview" class="shopLogo" style="display:none" alt="شعار المحل الحالي">
 <button class="ghost" type="button" id="removeLogoBtn" style="margin-top:8px;display:none;width:100%" onclick="removeShopLogo()">حذف شعار المحل من الفواتير</button>
@@ -634,6 +641,7 @@ function onSaleSearchKey(ev){
 var scanBuffer='',scanStartTs=0,scanLastTs=0;
 function onGlobalScanKey(ev){
   if(!ev||!ev.key)return;
+  if(ev.ctrlKey||ev.altKey||ev.metaKey)return;
   var tg=ev.target;var tag=tg&&tg.tagName?String(tg.tagName).toUpperCase():'';
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(tg&&tg.isContentEditable))return;
   var now=Date.now();
@@ -647,6 +655,40 @@ function onGlobalScanKey(ev){
     if(!scanBuffer||(scanLastTs&&now-scanLastTs>150)){scanBuffer='';scanStartTs=now;}
     scanBuffer+=ev.key;scanLastTs=now;
   }else{scanBuffer='';scanStartTs=0;scanLastTs=0;}
+}
+function clearCart(){
+  if(!Object.keys(cart).length){msg('السلة فاضية أصلًا',true);return false;}
+  cart={};var dEl=$('discount');if(dEl)dEl.value='';
+  renderCart();msg('اتفرغت السلة الحالية — الفواتير المحفوظة زي ما هي');focusSaleSearch();return true;
+}
+function printShownSale(){
+  if(!shownSaleId){msg('احفظ الفاتورة الأول وبعدين اطبعها بـ Alt+4',true);return false;}
+  printSale(shownSaleId);return true;
+}
+function openCashDrawer(){
+  msg('فتح درج النقود مش مفعّل من المتصفح: محتاج مساعد محلي على جهاز الكاشير وطابعة/درج متصلين بيه. الطباعة الحالية شغالة زي ما هي ولسه ما فيش فتح درج فعلي.',true);return false;
+}
+function salesTabVisible(){var t=$('tab-sales');return !t||!t.style||t.style.display!=='none';}
+function onPosShortcutKey(ev){
+  if(!ev||!ev.key)return false;
+  var lk=$('lockScreen');if(lk&&lk.classList&&lk.classList.contains&&lk.classList.contains('show'))return false;
+  if(!salesTabVisible())return false;
+  var handled=false;
+  if(ev.key==='F2'){focusSaleSearch();handled=true;}
+  else if(ev.key==='Escape'){var si=$('saleSearch');if(si)si.value='';renderSaleGrid();focusSaleSearch();handled=true;}
+  else if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey){
+    if(ev.key==='1'){setPay('نقدي');handled=true;}
+    else if(ev.key==='2'){setPay('آجل');handled=true;}
+    else if(ev.key==='3'){saveSale();handled=true;}
+    else if(ev.key==='4'){printShownSale();handled=true;}
+    else if(ev.key==='5'){clearCart();handled=true;}
+  }
+  if(handled){
+    if(ev.preventDefault)ev.preventDefault();
+    if(ev.stopImmediatePropagation)try{ev.stopImmediatePropagation();}catch(e){}
+    else if(ev.stopPropagation)try{ev.stopPropagation();}catch(e){}
+  }
+  return handled;
 }
 function prod(id){return S.products.find(function(p){return p.id===id;});}
 function cust(id){return S.customers.find(function(c){return c.id===id;});}
@@ -1486,7 +1528,7 @@ function showStartupError(e){
   }
   try{var m=$('msg');if(m)m.innerHTML='<div class="err">حصلت مشكلة أثناء فتح البرنامج، وبياناتك المحفوظة على الجهاز متمسحتش. اقفل البرنامج وافتحه تاني. لو المشكلة فضلت، متعملش مسح بيانات — اعمل نسخة احتياطية من الإعدادات أو كلّم الدعم. تفاصيل المشكلة: '+esc((e&&e.message)||e)+'</div>';}catch(_){}
 }
-if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('keydown',onGlobalScanKey);
+if(typeof document!=='undefined'&&document.addEventListener){document.addEventListener('keydown',onPosShortcutKey);document.addEventListener('keydown',onGlobalScanKey);}
 try{renderAll();goTab('home');maybeShowLock();if(loadWarning)msg(loadWarning,true);}catch(e){showStartupError(e);}
 </script>
 </body>
