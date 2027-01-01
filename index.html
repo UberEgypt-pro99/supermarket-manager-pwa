@@ -69,7 +69,8 @@ button{font-family:inherit;cursor:pointer}
 .bar>div{height:100%;background:var(--blue);border-radius:999px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;line-height:1.8}
-@media print{body>*{display:none!important}#printArea{display:block!important}#printArea *{visibility:visible}}
+@media print{body>*{display:none!important}#printArea{display:block!important}#printArea *{visibility:visible}#printArea .btns{display:none!important}}
+.savedFlash{background:#e8f7f0!important;border-radius:12px;padding-left:8px;padding-right:8px}
 #printArea{display:none}
 .lockScreen{position:fixed;inset:0;background:#0b5ed7;color:#fff;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}.lockCard button{min-height:48px}.lockScreen.show{display:flex}.lockCard{background:#fff;color:#111;border-radius:16px;padding:24px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}.lockCard input{width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:10px;font-size:18px;text-align:center;box-sizing:border-box}
 </style>
@@ -106,7 +107,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px;l
 <div id="cartTotals" style="margin-top:10px"></div>
 <button class="primary" style="margin-top:12px" onclick="saveSale()">حفظ الفاتورة</button>
 </div>
-<div class="card"><h2>آخر الفواتير</h2><div id="salesList"></div></div>
+<div class="card" id="savedSalesCard"><h2>آخر الفواتير المحفوظة</h2><div id="salesList"></div></div>
 </section>
 
 <section id="tab-purchases" style="display:none">
@@ -360,7 +361,7 @@ function goTab(k){
 }
 function renderAll(){renderTabs();renderHome();renderSaleMeta();renderSaleGrid();renderCart();renderSalesList();renderPurchaseForm();renderPurchases();renderCatChips();renderStock();renderCustomers();renderAccounts();renderReports();}
 
-function receiptHTML(s){
+function receiptHTML(s,forPrint){
   var h='<div class="receipt"><div style="text-align:center;font-weight:bold;font-size:18px">'+esc(S.shopName)+'</div>';
   h+='<div class="muted" style="text-align:center">'+esc([sectorName(),S.phone,S.address].filter(Boolean).join(' · '))+'</div>';
   h+='<div class="rline"><span>رقم الفاتورة</span><span class="strong">'+esc(s.number)+'</span></div>';
@@ -371,16 +372,33 @@ function receiptHTML(s){
   h+='<div class="grand"><span>الإجمالي</span><span>'+money(s.total)+'</span></div>';
   h+='<div class="muted">'+(s.paymentMethod==='نقدي'?'تم الدفع نقداً':'آجل — المتبقي '+money(s.remaining))+'</div>';
   h+='<div class="muted" style="text-align:center;margin-top:6px">كاشير الدكان — بيع.. اشتري.. واحسب ربحك صح</div>';
-  h+='<div class="btns"><button type="button" class="small" onclick="printSale(\''+s.id+'\')">طباعة الفاتورة</button></div></div>';
+  if(!forPrint)h+='<div class="btns"><button type="button" class="small" onclick="printSale(\''+s.id+'\')">🖨 طباعة الفاتورة</button><button type="button" class="small" onclick="closeReceipt(\''+s.id+'\')">✓ حفظ وإغلاق الفاتورة</button></div>';
+  h+='</div>';
   return h;
 }
 function viewSale(id){shownSaleId=id;renderReceipt();}
 function renderReceipt(){
   var s=S.sales.find(function(x){return x.id===shownSaleId;});
-  $('receiptBox').innerHTML=s?receiptHTML(s):'';
-  $('printArea').innerHTML=s?receiptHTML(s):'';
+  $('receiptBox').innerHTML=s?receiptHTML(s,false):'';
+  $('printArea').innerHTML=s?receiptHTML(s,true):'';
+}
+function highlightSavedSale(id){
+  if(!id)return;
+  var row=document.querySelector('[data-sale-id="'+id+'"]');
+  if(row){row.classList.add('savedFlash');setTimeout(function(){row.classList.remove('savedFlash');},3500);}
+}
+function closeReceipt(id){
+  var sid=id||shownSaleId;if(!sid){renderReceipt();return;}
+  var s=S.sales.find(function(x){return x.id===sid;});
+  shownSaleId='';
+  renderReceipt();
+  renderSalesList();
+  highlightSavedSale(sid);
+  msg(s?('اتحفظت الفاتورة '+s.number+' في «آخر الفواتير المحفوظة» تحت'):'اتحفظت الفاتورة في «آخر الفواتير المحفوظة» تحت');
+  setTimeout(function(){var el=document.getElementById('savedSalesCard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});},40);
 }
 function printSale(id){viewSale(id);setTimeout(function(){window.print();},60);}
+window.addEventListener('afterprint',function(){if(shownSaleId)closeReceipt(shownSaleId);});
 
 function renderHome(){
   var low=lowStock();
@@ -455,7 +473,7 @@ function saveSale(){
 }
 function renderSalesList(){
   var list=S.sales.slice(-10).reverse();
-  $('salesList').innerHTML=list.length?list.map(function(s){return '<div class="row"><div><div class="strong">'+esc(s.number)+' · '+esc(s.customerName)+'</div><div class="muted">'+dl(s.createdAt)+' · '+esc(s.paymentMethod)+(s.remaining>0?' · متبقي '+money(s.remaining):'')+'</div></div><div style="text-align:left"><span class="strong">'+money(s.total)+'</span><div><button type="button" class="small" style="margin-top:6px" onclick="viewSale(\''+s.id+'\');window.scrollTo(0,0)">عرض الفاتورة</button></div></div></div>';}).join(''):'<div class="empty">لسه مفيش فواتير.</div>';
+  $('salesList').innerHTML=list.length?list.map(function(s){return '<div class="row" data-sale-id="'+esc(s.id)+'"><div><div class="strong">'+esc(s.number)+' · '+esc(s.customerName)+'</div><div class="muted">'+dl(s.createdAt)+' · '+esc(s.paymentMethod)+(s.remaining>0?' · متبقي '+money(s.remaining):'')+'</div></div><div style="text-align:left"><span class="strong">'+money(s.total)+'</span><div><button type="button" class="small" style="margin-top:6px" onclick="viewSale(\''+s.id+'\');window.scrollTo(0,0)">عرض الفاتورة</button></div></div></div>';}).join(''):'<div class="empty">لسه مفيش فواتير.</div>';
   renderReceipt();
 }
 
